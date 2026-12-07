@@ -33,6 +33,6 @@ Substitute lectures in Physical Oceanography and Biogeochemistry at the postgrad
 
 ## Open educational resources
 
-I've built software and I have tried to add good documentation that includes educational tutorials, for, e.g., [AIBECS.jl](https://github.com/JuliaOcean/AIBECS.jl), [GNOM](https://github.com/MTEL-USC/GNOM), and the [TMIP notebooks](https://github.com/TMIP-code/notebooks).
-They are useful for graduate courses for researchers as well.
+I've built software and I have tried to add good documentation that includes educational tutorials, for, e.g., [AIBECS.jl](https://github.com/JuliaOcean/AIBECS.jl).
+They are useful for graduate courses and for researchers as well.
 See my [Software](/software/) page for a more complete list.
