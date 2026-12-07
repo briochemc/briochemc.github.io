@@ -1,10 +1,15 @@
 ---
 // Franklin: teaching.md, which is prose only.
 import Base from "../layouts/Base.astro";
-import {Content} from "../prose/teaching.md";
+import {Content, getHeadings} from "../prose/teaching.md";
+
+// The prose's own "## " headings; Astro gives each one an id.
+const sections = getHeadings()
+  .filter(h => h.depth === 2)
+  .map(h => ({id: h.slug, label: h.text}));
 ---
 
-<Base title="Teaching">
+<Base title="Teaching" sections={sections}>
   <h1>Teaching</h1>
   <Content />
 </Base>

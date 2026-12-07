@@ -25,7 +25,7 @@ Since June 2026, I am a Lecturer (Education Focused) at the Climate Change Resea
 So [contact me](contact) if you have a project aligned with my profile! -->
 
 
-I spent most of my time thinking about the fascinating mechanisms that drive the cycles of carbon, nutrients, and oxygen in the global ocean.
+I spent most of my time thinking about the mechanisms that drive the cycles of carbon, nutrients, and oxygen in the global ocean.
 To improve our understanding, I built numerical models of tracers in the ocean.
 This required engaging with a diverse range of research fields including biology, geology, chemistry, and physics.
 It also required deep knowledge of advanced mathematical and computational tools.

@@ -1,196 +1,100 @@
-// The boundary between the sidebar and the page, drawn as a liquid surface.
+// The boundary between the sidebar and the page, drawn as a bracket that opens from the
+// current page's menu entry: a dot just right of the entry's text, a line from it to the
+// sidebar's edge, and there the line splits at right angles and runs up and down the edge
+// to its ends.
 //
-// It is one curve x(y) down the sidebar's right edge, the sum of
-//   - a slow swell: two long sine waves drifting in opposite directions, a few
-//     pixels high, so the edge is never quite still and never repeats visibly;
-//   - one bulge that reaches toward the content beside the current page's menu
-//     entry. Hovering or focusing another entry pulls the bulge to it on a
-//     spring, and it settles back when the pointer leaves.
-// A second, fainter line follows the first a beat behind, which is what makes
-// it read as fluid and not as a moving graphic.
+// It is traced in that order each time the page changes (the previous one fades out
+// under it), and simply shown in place for a reader whose system asks for reduced motion.
 //
-// The sidebar is persisted across page changes (transition:persist), so this
-// runs once and the curve is continuous through navigation.
-
-import {onMotion} from "./motion";
+// The sidebar is persisted across page changes (transition:persist), so this runs once.
 
 const sidebar = document.querySelector<HTMLElement>(".sidebar")!;
 const svg = document.querySelector<SVGSVGElement>("#edge")!;
 const fill = svg.querySelector<SVGPathElement>(".edge-fill")!;
-const line = svg.querySelector<SVGPathElement>(".edge-line")!;
-const echo = svg.querySelector<SVGPathElement>(".edge-echo")!;
+const bracket = svg.querySelector<SVGGElement>(".bracket")!;
+const dot = bracket.querySelector<SVGCircleElement>(".bracket-dot")!;
+const stem = bracket.querySelector<SVGPathElement>(".bracket-stem")!;
+const up = bracket.querySelector<SVGPathElement>(".bracket-up")!;
+const down = bracket.querySelector<SVGPathElement>(".bracket-down")!;
 
-export const BASE = 12; // resting distance of the curve from the sidebar's straight edge, px
-const SWELL = [
-  {amp: 3.2, length: 230, speed: 0.21, phase: 0},
-  {amp: 2.0, length: 131, speed: -0.13, phase: 1.3},
-];
-const BULGE = 15; // height of the bulge, px
-const SPREAD = 34; // its half-width along the edge, px
-const STEP = 10; // sampling interval down the edge, px
+const BASE = 12; // distance of the edge from the sidebar's own right side, px
+const GAP = 12; // between the end of the entry's text and the dot, px
+const OVER = 10; // how far the lines run past the top and bottom, px
 
-// A damped spring: `x` chases `target`.
-class Spring {
-  x = 0;
-  v = 0;
-  target = 0;
-  constructor(readonly stiffness: number, readonly damping: number) {}
-  step(dt: number) {
-    this.v += (this.stiffness * (this.target - this.x) - this.damping * this.v) * dt;
-    this.x += this.v * dt;
-  }
-  snap() {
-    this.x = this.target;
-    this.v = 0;
-  }
-  get resting() {
-    return Math.abs(this.target - this.x) < 0.05 && Math.abs(this.v) < 0.05;
-  }
-}
+// The tracing: when each part starts (ms) and how fast the lines are drawn (px per ms).
+const DOT = {duration: 160};
+const STEM = {delay: 110, speed: 0.55};
+const ARMS = {speed: 1.5, least: 220};
+const FADE = 260; // the previous bracket's fade-out, ms
 
-// The leading curve is slightly underdamped so it overshoots a little when it
-// arrives; the echo is softer and slower, and trails it.
-const lead = {y: new Spring(130, 15), size: new Spring(160, 14)};
-const trail = {y: new Spring(60, 12), size: new Spring(70, 12)};
-
-let height = 0;
-let time = 0;
-let animate = true;
-let placed = false;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let shown: Element | null = null; // the entry the bracket is drawn at
 
 const links = () => [...sidebar.querySelectorAll<HTMLAnchorElement>("nav a")];
 const current = () => sidebar.querySelector<HTMLAnchorElement>('nav a[aria-current="page"]');
 
-function centre(el: Element) {
-  const box = el.getBoundingClientRect();
-  return box.top + box.height / 2 - sidebar.getBoundingClientRect().top;
+/** Puts the bracket at the current page's entry, and returns the lengths of its lines
+ *  (nothing when there is no current page, on a 404, and so no bracket). */
+function shape() {
+  const height = sidebar.offsetHeight;
+  fill.setAttribute("d", `M-2,${-OVER}H${BASE}V${height + OVER}H-2Z`);
+
+  const link = current();
+  shown = link;
+  bracket.toggleAttribute("hidden", !link);
+  if (!link) return;
+
+  // In the SVG's coordinates, which start one pixel inside the sidebar's right side.
+  const frame = svg.getBoundingClientRect();
+  const box = link.getBoundingClientRect();
+  const text = document.createRange();
+  text.selectNodeContents(link);
+  const y = box.top + box.height / 2 - frame.top;
+  const x = text.getBoundingClientRect().right + GAP - frame.left;
+
+  dot.setAttribute("cx", String(x));
+  dot.setAttribute("cy", String(y));
+  stem.setAttribute("d", `M${x},${y}H${BASE}`);
+  up.setAttribute("d", `M${BASE},${y}V${-OVER}`);
+  down.setAttribute("d", `M${BASE},${y}V${height + OVER}`);
+  return {stem: BASE - x, up: y + OVER, down: height + OVER - y};
 }
 
-/** Sends the bulge to a menu entry, or flattens it when there is none. */
-function aim(el: Element | null) {
-  for (const s of [lead, trail]) {
-    if (el) s.y.target = centre(el);
-    s.size.target = el ? 1 : 0;
+/** Traces the bracket at the current page's entry, over the fading previous one. */
+function trace() {
+  for (const a of bracket.getAnimations({subtree: true})) a.cancel();
+  if (shown) {
+    const ghost = bracket.cloneNode(true) as SVGGElement;
+    bracket.before(ghost);
+    ghost.animate({opacity: [1, 0]}, {duration: FADE, easing: "ease-out"}).finished.then(() => ghost.remove());
   }
-  if (el && !placed) {
-    // First placement: start in position, and let only the size grow in.
-    lead.y.snap();
-    trail.y.snap();
-    placed = true;
-  }
-  if (!animate) settle();
-  wake();
+  const lengths = shape();
+  if (!lengths) return;
+
+  dot.animate({opacity: [0, 1], transform: ["scale(0)", "scale(1)"]}, {duration: DOT.duration, easing: "ease-out"});
+  const draw = (path: SVGPathElement, delay: number, duration: number, easing: string) =>
+    path.animate({strokeDashoffset: [1, 0]}, {delay, duration, easing, fill: "backwards"});
+  const along = Math.max(lengths.stem, 0) / STEM.speed;
+  draw(stem, STEM.delay, along, "ease-in");
+  // The two arms leave together at the same speed; the longer one arrives later.
+  for (const [path, length] of [[up, lengths.up], [down, lengths.down]] as const)
+    draw(path, STEM.delay + along, Math.max(length / ARMS.speed, ARMS.least), "cubic-bezier(0.2, 0.6, 0.3, 1)");
 }
-
-function settle() {
-  for (const s of [lead, trail]) {
-    s.y.snap();
-    s.size.snap();
-  }
-  draw();
-}
-
-function curve(bulge: typeof lead, lag: number, scale: number) {
-  const points: [number, number][] = [];
-  for (let y = -STEP; y <= height + STEP; y += STEP) {
-    let x = BASE;
-    for (const w of SWELL) x += scale * w.amp * Math.sin(y / w.length + (time - lag) * w.speed + w.phase);
-    const d = (y - bulge.y.x) / SPREAD;
-    x += scale * BULGE * bulge.size.x * Math.exp(-d * d);
-    points.push([x, y]);
-  }
-  // Quadratic segments through the midpoints: a smooth curve from few samples.
-  let path = `M${points[0][0].toFixed(2)},${points[0][1]}`;
-  for (let i = 1; i < points.length - 1; i++) {
-    const [x, y] = points[i];
-    const [nx, ny] = points[i + 1];
-    path += `Q${x.toFixed(2)},${y} ${((x + nx) / 2).toFixed(2)},${(y + ny) / 2}`;
-  }
-  return path;
-}
-
-let front = "";
-
-/** What the flow in the sidebar (flow.ts) needs to know about the edge: where the bulge
- *  is, how far out it is (0 to 1), and the curve itself, in the edge SVG's coordinates. */
-export const edge = {
-  get y() {
-    return lead.y.x;
-  },
-  get size() {
-    return Math.max(0, Math.min(1, lead.size.x));
-  },
-  get curve() {
-    return front;
-  },
-};
-
-function draw() {
-  front = curve(lead, 0, 1);
-  line.setAttribute("d", front);
-  fill.setAttribute("d", `${front}L-2,${height + STEP}L-2,${-STEP}Z`);
-  echo.setAttribute("d", curve(trail, 2.5, 1.9));
-}
-
-let frame = 0;
-let last = 0;
-
-function tick(now: number) {
-  frame = 0;
-  const dt = Math.min((now - last) / 1000, 1 / 30);
-  last = now;
-  if (animate) time += dt;
-  for (const s of [lead, trail]) {
-    s.y.step(dt);
-    s.size.step(dt);
-  }
-  draw();
-  // With motion off there is no swell, so stop once the springs have settled.
-  const moving = [lead, trail].some(s => !s.y.resting || !s.size.resting);
-  if ((animate || moving) && !document.hidden) wake();
-}
-
-function wake() {
-  if (frame) return;
-  last = performance.now();
-  frame = requestAnimationFrame(tick);
-}
-
-function measure() {
-  height = sidebar.offsetHeight;
-  aim(current());
-  draw();
-}
-
-// The bulge follows the pointer or keyboard focus through the menu, and goes
-// back to the current page when they leave.
-const menu = sidebar.querySelector("nav")!;
-const follow = (event: Event) => {
-  const link = (event.target as Element).closest("a");
-  if (link) aim(link);
-};
-menu.addEventListener("pointerover", follow);
-menu.addEventListener("focusin", follow);
-menu.addEventListener("pointerleave", () => aim(current()));
-menu.addEventListener("focusout", () => aim(current()));
 
 // The sidebar element survives navigation, so its current-page mark has to be
 // moved by hand after each page change.
+const menu = sidebar.querySelector("nav")!;
 document.addEventListener("astro:page-load", () => {
   for (const a of links()) {
     if (a.pathname === location.pathname && a.origin === location.origin) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
-  aim(current());
   // On a narrow screen the menu is a scrolling strip: keep the current page in it.
   if (menu.scrollWidth > menu.clientWidth) current()?.scrollIntoView({inline: "center", block: "nearest"});
+  if (reduced.matches) shape();
+  else trace();
 });
 
-new ResizeObserver(measure).observe(sidebar);
-document.addEventListener("visibilitychange", () => !document.hidden && wake());
-
-onMotion(on => {
-  animate = on;
-  if (on) wake();
-  else settle();
-});
+// A change of size, or the text settling into its font, moves the bracket without a show.
+new ResizeObserver(shape).observe(sidebar);
+document.fonts.ready.then(shape);

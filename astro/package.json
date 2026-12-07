@@ -9,8 +9,9 @@
     "import": "node scripts/import-franklin.mjs"
   },
   "dependencies": {
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "astro": "^7.4.14",
-    "simple-icons": "^16.40.0",
     "yaml": "^2.9.1"
   }
 }

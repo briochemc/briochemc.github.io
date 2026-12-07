@@ -2,24 +2,31 @@
 // at the end of each row so consecutive months stay contiguous. Positions are coloured
 // bands along the snake, each ending in a point and starting with a notch, so they read as
 // arrows pointing forward in time; hovering one shows its name. Papers and talks sit as
-// markers just above the band (toggles in the legend below the figure); hovering a marker
-// shows a popup. Clicking (or tapping) a position or a marker pins its popup until the next
-// click anywhere, so the details can also be read on a touch screen.
+// white-edged markers on the middle of the band (toggles in the legend below the figure);
+// hovering a marker shows a popup. Each position's short name is written inside its band,
+// as near the middle of the position as it can be without touching a marker. Clicking (or tapping) a position or a
+// marker pins its popup until the next click anywhere, so the details can also be read on
+// a touch screen. A pinned position also shows its dates and its `summary` (a sentence or
+// two, in jobs.json), and the years it spans are painted black; a pinned marker does the
+// same for its year.
 //
 // Proof of concept. Plain ES module, no dependencies, so it can be imported from this site
 // (Franklin copies `_libs/` to `/libs/`) or from anywhere else. `createTimeline` returns a
 // DOM node; the auto-mount at the bottom fills the empty #cv-timeline container on the page.
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const PITCH = 0.62;            // vertical distance between year rows, in cells (a month is 1 wide)
-const BAND = 0.224;            // band width, in cells
+const PITCH = 0.5;            // vertical distance between year rows, in cells (a month is 1 wide)
+// const BAND = 0.224;            // band width, in cells
+const BAND = 0.424;            // band width, in cells
 const DARK = "#333";           // markers, and the popup background
-const GAP = 0.09;              // trimmed off each end of a position so neighbours stay separated
+const GAP = 0.0;              // trimmed off each end of a position so neighbours stay separated
 const TIP = BAND * Math.sqrt(3) / 4;  // length of the point / notch at a band's ends
 const LIGHT = "#e4e4e4";       // unfilled band
 const LABEL = "#c4c4c4";       // year labels, and the month names inside the band
 const SHOW_MONTHS = false;     // month names centred inside the band on every row
-const MARKER_R = 0.075;        // marker radius, in cells
+const MARKER_R = 0.135;       // marker radius, in cells (a kind can scale it)
+const MARKER_POP = 1.5;        // how much a marker grows under the pointer
+const MARKER_EDGE = 0.025;    // width of the white outline around a marker, in cells
 const ME = "rgb(214, 81, 8)";  // the colour of my name on the publications page (names.jl)
 const ME_NAME = "Pasquier";    // last name to paint with ME in the author lists
 
@@ -36,11 +43,12 @@ const COLORS = {
 };
 
 // Marker kinds: which list in `items`, the legend label, the word for one of them in the
-// popup, the shape, and whether it is flagged (painted in ME instead of black).
+// popup, the shape, whether it is flagged (painted in ME instead of black), and its size
+// relative to MARKER_R (1 if not given).
 const KINDS = [
   {id: "papersOther", label: "Papers", one: "Paper", shape: "star"},
   {id: "papersFirst", label: "First-author papers", one: "Paper", shape: "star", flag: true},
-  {id: "talks", label: "Talks/Posters", one: "Talk/Poster", shape: "circle"},
+  {id: "talks", label: "Talks/Posters", one: "Talk/Poster", shape: "circle", scale: 0.8},
 ];
 
 const monthIndex = (ym, firstYear) => {
@@ -68,11 +76,15 @@ const htmlEl = (name, style, parent, text) => {
   return node;
 };
 
+// How far a shape of "radius" r reaches from its centre.
+const STAR = 1.5;
+const reach = (shape, r) => shape === "star" ? r * STAR : r;
+
 // A marker shape centred on (cx, cy) with "radius" r, as an SVG path's d attribute.
 function shapePath(shape, cx, cy, r) {
   switch (shape) {
     case "star": {
-      const R = r * 1.5, ri = R * 0.45;
+      const R = r * STAR, ri = R * 0.45;
       return Array.from({length: 10}, (_, i) => {
         const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? ri : R;
         return `${i ? "L" : "M"}${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`;
@@ -87,10 +99,15 @@ function shapePath(shape, cx, cy, r) {
   }
 }
 
-// A marker (filled shape, black or ME for flagged kinds) centred on (cx, cy), appended to
-// `parent`. Used for the figure and the legend.
-function marker(parent, kind, cx, cy, r) {
-  svgEl("path", {d: shapePath(kind.shape, cx, cy, r), fill: kind.flag ? ME : DARK}, parent);
+// A marker (filled shape, black or ME for flagged kinds, with a white outline drawn
+// outside it so it stands out on any band) centred on (cx, cy), appended to `parent`. Used
+// for the figure and the legend.
+const markerR = kind => MARKER_R * (kind.scale ?? 1);
+function marker(parent, kind, cx, cy) {
+  svgEl("path", {
+    d: shapePath(kind.shape, cx, cy, markerR(kind)), fill: kind.flag ? ME : DARK,
+    stroke: "#fff", "stroke-width": 2 * MARKER_EDGE, "stroke-linejoin": "round", "paint-order": "stroke",
+  }, parent);
 }
 
 // Black or white, whichever reads better on a fill given as #rgb, #rrggbb or rgb(r, g, b).
@@ -176,8 +193,11 @@ export function createTimeline({firstYear, lastYear, positions, groups = {}, ite
     ".cv-timeline .cv-seg{stroke-width:0;outline:none;cursor:pointer;transition:stroke-width .15s}" +
     `.cv-timeline .cv-seg:hover,.cv-timeline .cv-seg.cv-pinned{stroke-width:${BAND * 0.25}}` +
     ".cv-timeline .cv-marker{outline:none;cursor:pointer}" +
+    // A marker under the pointer (or focused, or pinned) pops up: it grows about its centre.
+    ".cv-timeline .cv-marker path{transform-box:fill-box;transform-origin:center;" +
+    "transition:transform .15s cubic-bezier(.3,1.6,.5,1)}" +
     ".cv-timeline .cv-marker:hover path,.cv-timeline .cv-marker:focus path," +
-    ".cv-timeline .cv-marker.cv-pinned path{fill:#000}");
+    `.cv-timeline .cv-marker.cv-pinned path{transform:scale(${MARKER_POP})}`);
 
   const svg = svgEl("svg", {
     viewBox: `0 0 ${vbWidth} ${vbHeight}`,
@@ -200,10 +220,13 @@ export function createTimeline({firstYear, lastYear, positions, groups = {}, ite
   // else, unpins it. On a touch screen a tap is a hover followed by a click, so tapping
   // pins and tapping elsewhere clears.
   let pinned = null;
+  let pinnedYears = [];   // rows (years) kept black while something is pinned
   // Popup with the given lines (text, or a ready-made element), horizontally centred on x
-  // and sitting below y (root px).
-  function showPopup(lines, x, y, force = false) {
+  // and sitting below y (root px), on background `bg` with black or white text to suit it.
+  function showPopup(lines, x, y, force = false, bg = DARK) {
     if (pinned && !force) return;
+    popup.style.background = bg;
+    popup.style.color = contrast(bg);
     popup.replaceChildren();
     for (const [content, style] of lines) {
       if (!content) continue;
@@ -221,14 +244,17 @@ export function createTimeline({firstYear, lastYear, positions, groups = {}, ite
     pinned.classList.remove("cv-pinned");
     pinned = null;
     popup.style.display = "none";
+    paintYears([]);
   }
-  // Pins the popup to `el`, drawn by `show(force)`; a second click on `el` unpins instead.
-  function togglePin(el, show) {
+  // Pins the popup to `el`, drawn by `show(force)`, and paints the given rows' years black;
+  // a second click on `el` unpins instead.
+  function togglePin(el, show, years = []) {
     const again = pinned === el;
     unpin();
     if (again) return;
     pinned = el;
     el.classList.add("cv-pinned");
+    paintYears(years);
     show(true);
   }
   document.addEventListener("click", unpin);
@@ -237,10 +263,11 @@ export function createTimeline({firstYear, lastYear, positions, groups = {}, ite
     const rr = root.getBoundingClientRect(), er = el.getBoundingClientRect();
     showPopup(lines, er.left + er.width / 2 - rr.left, er.bottom - rr.top, force);
   }
-  // Popup following the pointer (for bands, which can span several rows).
-  const popupAtPointer = lines => (e, force) => {
+  // Popup following the pointer (for bands, which can span several rows), in the band's
+  // colour.
+  const popupAtPointer = (lines, bg) => (e, force) => {
     const rr = root.getBoundingClientRect();
-    showPopup(lines, e.clientX - rr.left, e.clientY - rr.top + 12, force);
+    showPopup(lines, e.clientX - rr.left, e.clientY - rr.top + 12, force, bg);
   };
 
   // --- Static drawing -------------------------------------------------------------------
@@ -255,6 +282,12 @@ export function createTimeline({firstYear, lastYear, positions, groups = {}, ite
   const band = svgEl("path", {d: bandOutline(0, nMonths - 1), fill: LIGHT}, svg);
 
   const yearText = [];
+  // The colour of row k's year: black while it belongs to what is pinned.
+  const yearFill = k => pinnedYears.includes(k) ? "#000" : LABEL;
+  function paintYears(rows) {
+    pinnedYears = rows;
+    yearText.forEach((t, k) => t.setAttribute("fill", yearFill(k)));
+  }
   for (let k = 0; k < nYears; k++) {
     yearText.push(svgEl("text", {
       x: LM - 1.0, y: rowY(k), "text-anchor": "end", "dominant-baseline": "central",
@@ -286,7 +319,7 @@ export function createTimeline({firstYear, lastYear, positions, groups = {}, ite
   let lit = null;
   function clearHighlight() {
     if (!lit) return;
-    yearText[lit.k].setAttribute("fill", LABEL);
+    yearText[lit.k].setAttribute("fill", yearFill(lit.k));
     const t = monthText[lit.k][lit.j];
     t.setAttribute("fill", LABEL);
     if (!SHOW_MONTHS) t.setAttribute("display", "none");
@@ -343,34 +376,24 @@ export function createTimeline({firstYear, lastYear, positions, groups = {}, ite
       "aria-label": `${p.title}, ${p.at}`,
     }, svg);
     seg.classList.add("cv-seg");
-    const showJob = popupAtPointer([[p.title, "font-weight:600;"], [p.at, "color:#ddd;"]]);
+    // The popup takes the position's colour, so its lesser lines are dimmed, not greyed.
+    const name = [[p.title, "font-weight:600;"], [p.at, "opacity:0.85;"]];
+    const showJob = popupAtPointer(name, color);
+    // Pinned, the popup also gives the dates and a short summary of the position.
+    const showDetails = popupAtPointer([
+      ...name,
+      [`${monthLabel(p.start)} – ${monthLabel(p.end)}`, "opacity:0.85;font-size:0.92em;"],
+      [p.summary, "margin-top:0.4em;"],
+    ], color);
+    const years = Array.from({length: rowOf(m1) - rowOf(m0) + 1}, (_, n) => rowOf(m0) + n);
     seg.addEventListener("mousemove", e => { showJob(e); highlightAt(e, color); });
     seg.addEventListener("mouseleave", () => { hidePopup(); clearHighlight(); });
-    seg.addEventListener("click", e => { e.stopPropagation(); togglePin(seg, force => showJob(e, force)); });
+    seg.addEventListener("click", e => { e.stopPropagation(); togglePin(seg, force => showDetails(e, force), years); });
   });
 
-  // Short job labels ("PhD", "Postdoc", ...) inside the band at the start of each position,
-  // reading forward in time, in the month font, in black or white to suit the band.
-  const LABEL_SIZE = 0.19, LABEL_INSET = TIP + 0.1;
-  positions.forEach((p, i) => {
-    if (!p.label) return;
-    const {m0, f0} = span[i], k = rowOf(m0);
-    const t = svgEl("text", {
-      x: cellX(m0, f0 + LABEL_INSET), y: rowY(k), "text-anchor": leftToRight(k) ? "start" : "end",
-      "dominant-baseline": "central", "font-size": LABEL_SIZE, fill: contrast(colors[i]),
-      style: "transition:opacity .15s;",
-    }, monthLayer);
-    t.textContent = p.label;
-    // Months the label covers, from an estimate of its width (the SVG is not laid out yet).
-    const width = p.label.length * LABEL_SIZE * 0.6;
-    jobLabels.push({t, m0, m1: Math.min(m0 + Math.ceil(f0 + LABEL_INSET + width) - 1, nMonths - 1)});
-  });
-  svg.appendChild(monthLayer);
-
-  // --- Markers for papers and talks ---------------------------------------------------------
-  // Markers sit just above the band. Entries that share a month are spread evenly across
-  // that month's cell so they do not sit on top of each other.
-  const markerLayer = svgEl("g", {}, svg);
+  // Papers and talks by month. Entries that share a month are spread evenly across that
+  // month's cell so they do not sit on top of each other: markerAt gives the fraction
+  // through the month of the i-th of n.
   const byMonth = new Map();
   for (const kind of KINDS) {
     for (const it of items[kind.id] ?? []) {
@@ -380,14 +403,77 @@ export function createTimeline({firstYear, lastYear, positions, groups = {}, ite
       byMonth.get(m).push({kind, it});
     }
   }
+  const markerAt = (i, n) => (i + 0.5) / n;
 
+  // Short job labels ("PhD", "Postdoc", ...) inside the band, reading forward in time, in
+  // the month font, in black or white to suit the band. A label is centred as near the
+  // middle of its position (in time) as it can be while staying on one row and clear of
+  // the markers; if no clear stretch is long enough for it, it goes in the longest one.
+  const LABEL_SIZE = 0.19, LABEL_INSET = TIP + 0.1, LABEL_PAD = 0.08;
+  // Along a row, t counts months in the travel direction, from 0 to 12. The stretches of
+  // row k taken by markers, as [from, to] in t:
+  const taken = k => {
+    const out = [];
+    for (let j = 0; j < 12; j++) {
+      const list = byMonth.get(k * 12 + j) ?? [];
+      list.forEach(({kind}, i) => {
+        const t = j + markerAt(i, list.length), r = reach(kind.shape, markerR(kind)) + MARKER_EDGE + LABEL_PAD;
+        out.push([t - r, t + r]);
+      });
+    }
+    return out.sort((a, b) => a[0] - b[0]);
+  };
+  positions.forEach((p, i) => {
+    if (!p.label) return;
+    const {m0, m1, f0, f1} = span[i], k0 = rowOf(m0), k1 = rowOf(m1);
+    // Width from an estimate (the SVG is not laid out yet).
+    const width = p.label.length * LABEL_SIZE * 0.6;
+    // The free stretches of the position, in time order, as {k, from, to}.
+    const free = [];
+    for (let k = k0; k <= k1; k++) {
+      let from = k === k0 ? m0 % 12 + f0 + LABEL_INSET : LABEL_PAD;
+      const end = k === k1 ? m1 % 12 + f1 - LABEL_PAD : 12 - LABEL_PAD;
+      for (const [a, b] of [...taken(k), [end, end]]) {
+        if (Math.min(a, end) > from) free.push({k, from, to: Math.min(a, end)});
+        from = Math.max(from, b);
+      }
+    }
+    if (!free.length) return;
+    // Where the label's centre would be in each stretch that fits it, as near the middle
+    // of the position as the stretch allows; time is counted in months along the snake.
+    const middle = (m0 + f0 + m1 + f1) / 2;
+    const spots = free.filter(s => s.to - s.from >= width).map(({k, from, to}) => {
+      const c = Math.max(from + width / 2, Math.min(to - width / 2, middle - k * 12));
+      return {k, c, off: Math.abs(k * 12 + c - middle)};
+    });
+    const longest = free.reduce((best, s) => s.to - s.from > best.to - best.from ? s : best);
+    const {k, c} = spots.length
+      ? spots.reduce((best, s) => s.off < best.off ? s : best)
+      : {k: longest.k, c: (longest.from + longest.to) / 2};
+    const t = svgEl("text", {
+      x: LM + (leftToRight(k) ? c : 12 - c), y: rowY(k), "text-anchor": "middle",
+      "dominant-baseline": "central", "font-size": LABEL_SIZE, fill: contrast(colors[i]),
+      style: "transition:opacity .15s;",
+    }, monthLayer);
+    t.textContent = p.label;
+    // The months the label covers, for fading it under the month shown on hover.
+    jobLabels.push({
+      t, m0: k * 12 + Math.max(0, Math.floor(c - width / 2)),
+      m1: Math.min(k * 12 + Math.min(11, Math.ceil(c + width / 2) - 1), nMonths - 1),
+    });
+  });
+  svg.appendChild(monthLayer);
+
+  // --- Markers for papers and talks ---------------------------------------------------------
+  // Markers sit on the middle of the band, at the places worked out above (markerAt).
+  const markerLayer = svgEl("g", {}, svg);
   const markerGroups = new Map(KINDS.map(k => [k.id, []]));
   for (const [m, list] of byMonth) {
     list.forEach(({kind, it}, i) => {
-      const cx = cellX(m, (i + 0.5) / list.length), cy = rowY(rowOf(m)) - B - 0.04 - MARKER_R;
+      const cx = cellX(m, markerAt(i, list.length)), cy = rowY(rowOf(m));
       const link = svgEl("g", {tabindex: "0", role: "button"}, markerLayer);
       link.classList.add("cv-marker", `cv-marker-${kind.id}`);
-      marker(link, kind, cx, cy, MARKER_R);
+      marker(link, kind, cx, cy);
       // Author list: last names only (the last word of each name), mine in ME.
       const authors = htmlEl("div");
       (it.authors ?? []).forEach((a, n) => {
@@ -408,7 +494,7 @@ export function createTimeline({firstYear, lastYear, positions, groups = {}, ite
       link.addEventListener("focus", () => popupAt(link, lines));
       link.addEventListener("mouseleave", hidePopup);
       link.addEventListener("blur", hidePopup);
-      const pin = e => { e.stopPropagation(); togglePin(link, force => popupAt(link, lines, force)); };
+      const pin = e => { e.stopPropagation(); togglePin(link, force => popupAt(link, lines, force), [rowOf(m)]); };
       link.addEventListener("click", pin);
       link.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pin(e); } });
       markerGroups.get(kind.id).push(link);
@@ -425,9 +511,9 @@ export function createTimeline({firstYear, lastYear, positions, groups = {}, ite
     box.type = "checkbox";
     box.checked = true;
     box.dataset.kind = kind.id;
-    const a = MARKER_R * 1.7, w = 2 * a, h = 2 * a;
+    const a = MARKER_R * STAR + MARKER_EDGE, w = 2 * a, h = 2 * a;
     const icon = svgEl("svg", {viewBox: `${-a} ${-a} ${w} ${h}`, style: "overflow:visible;display:block;"}, label);
-    marker(icon, kind, 0, 0, MARKER_R);
+    marker(icon, kind, 0, 0);
     icons.push({icon, w, h});
     label.append(`${kind.label} (${markerGroups.get(kind.id).length})`);
     // The site's CSS hides checkboxes (it uses one for the mobile menu), so the label's

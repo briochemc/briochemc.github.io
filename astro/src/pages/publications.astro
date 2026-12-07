@@ -15,9 +15,15 @@ const articles = (await getCollection("articles")).sort((a, b) => when(b) - when
 const others = (await getCollection("bibliography")).sort((a, b) => a.data.order - b.data.order);
 const theses = others.filter(e => e.data.biblatextype === "thesis");
 const preprints = others.filter(e => e.data.biblatextype === "online");
+
+const sections = [
+  {id: "peer-reviewed-articles", label: "Peer-reviewed articles"},
+  {id: "thesis", label: "Thesis"},
+  {id: "preprints", label: "Preprints"},
+];
 ---
 
-<Base title="Publications">
+<Base title="Publications" sections={sections}>
   <Hero src={picture} alt="Stacks of papers and figures" />
   <h1>Publications</h1>
   <p class="lede">

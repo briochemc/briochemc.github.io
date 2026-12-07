@@ -4,11 +4,13 @@
 // entry's key, it goes beside the text.
 import type {CollectionEntry} from "astro:content";
 import {widgets} from "../widgets";
-import {fileUrl, ME} from "../lib/site";
+import {fileUrl} from "../lib/site";
 import {titleHtml} from "../lib/latex2html";
 import Authors from "./Authors.astro";
 import Abstract from "./Abstract.astro";
 import WidgetSlot from "./WidgetSlot.astro";
+import Icon from "./Icon.astro";
+import type {IconName} from "../lib/icons";
 
 interface Props {
   entry: CollectionEntry<"bibliography"> | CollectionEntry<"articles">;
@@ -21,53 +23,60 @@ const software = data.biblatextype.startsWith("software");
 const [name, ...rest] = software ? data.title.split(": ") : [data.title];
 const what = software ? rest.join(": ") || data.journaltitle : undefined;
 const venue = software ? undefined : (data.school ?? data.journaltitle);
-const coauthors = data.author.filter(a => a !== ME);
 // An abstract that only repeats the one-line description adds nothing.
 const abstract = data.abstract && data.abstract.trim() !== what ? data.abstract : undefined;
 const eprint = data.eprint && (data.biblatextype === "online" || !data.journaltitle);
 
+// The symbols are the ones format_bibtex_entry put on these buttons.
 const links = [
-  {label: "PDF", href: fileUrl(data.pdf)},
-  {label: "Supplement", href: fileUrl(data.supp)},
-  {label: software ? "GitHub" : "Repository", href: data.github},
-  {label: "Docs", href: software ? data.link : undefined},
-].filter(link => link.href);
+  {label: "PDF", icon: "file", href: fileUrl(data.pdf)},
+  {label: "Supplement", icon: "file", href: fileUrl(data.supp)},
+  {label: software ? "GitHub" : "Repository", icon: "github", href: data.github},
+  {label: "Docs", icon: "book", href: software ? data.link : undefined},
+].filter(link => link.href) as {label: string; icon: IconName; href: string}[];
 ---
 
 <li class="entry" id={id}>
   <div class="entry-text">
     <h3 set:html={titleHtml(name)} />
     {what && <p class="entry-what">{what}</p>}
-    {
-      software
-        ? coauthors.length > 0 && (
-            <p class="entry-authors">
-              with <Authors names={coauthors} />
-            </p>
-          )
-        : (
-            <p class="entry-authors">
-              <Authors names={data.author} />
-            </p>
-          )
-    }
-    <p class="entry-meta">
-      {venue && <span class="venue">{venue}</span>}
-      {data.year && <span>{data.year}</span>}
-      {data.doi && <a href={`https://doi.org/${data.doi}`}>doi:{data.doi}</a>}
-      {
-        eprint && (
-          <a href={(data.eprinttype?.toLowerCase() === "arxiv" ? "https://arxiv.org/abs/" : "") + data.eprint}>
-            {data.eprinttype} {data.eprint}
-          </a>
-        )
-      }
+    <p class="entry-authors">
+      <Authors names={data.author} />
     </p>
+    {
+      (venue || data.year) && (
+        <p class="entry-venue">
+          {venue && <span class="venue">{venue}</span>} {data.year && (venue ? `(${data.year})` : data.year)}
+        </p>
+      )
+    }
+    {
+      data.doi && (
+        <p class="entry-doi">
+          doi: <a href={`https://doi.org/${data.doi}`}>{data.doi}</a>
+        </p>
+      )
+    }
+    {
+      eprint && (
+        <p class="entry-doi">
+          {data.eprinttype}:{" "}
+          <a href={(data.eprinttype?.toLowerCase() === "arxiv" ? "https://arxiv.org/abs/" : "") + data.eprint}>
+            {data.eprint}
+          </a>
+        </p>
+      )
+    }
     {
       (abstract || links.length > 0) && (
         <p class="pills">
           {abstract && <Abstract id={id} part="button" />}
-          {links.map(link => <a class="pill" href={link.href}>{link.label}</a>)}
+          {links.map(link => (
+            <a class="pill" href={link.href}>
+              <Icon name={link.icon} />
+              {link.label}
+            </a>
+          ))}
         </p>
       )
     }

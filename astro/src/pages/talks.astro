@@ -7,26 +7,12 @@ import Talk from "../components/Talk.astro";
 import picture from "../../../_assets/poster.png";
 
 const talks = (await getCollection("talks")).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-
-// One list per year, newest year first, as talks.jl grouped them.
-const years = new Map<number, typeof talks>();
-for (const talk of talks) {
-  const year = talk.data.date.getUTCFullYear();
-  years.set(year, [...(years.get(year) ?? []), talk]);
-}
 ---
 
 <Base title="Talks/Posters">
   <Hero src={picture} alt="Illustration of a poster on an easel showing charts and a flow diagram" width={0.5} />
   <h1>Talks / Posters ({talks.length})</h1>
-  {
-    [...years].map(([year, list]) => (
-      <section class="year">
-        <h2>{year}</h2>
-        <ol class="entries">
-          {list.map(talk => <Talk talk={talk} />)}
-        </ol>
-      </section>
-    ))
-  }
+  <ol class="entries numbered" reversed style={`counter-reset: entry ${talks.length + 1}`}>
+    {talks.map(talk => <Talk talk={talk} />)}
+  </ol>
 </Base>

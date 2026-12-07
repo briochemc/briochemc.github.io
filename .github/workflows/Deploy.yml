@@ -14,34 +14,30 @@ jobs:
       uses: actions/checkout@v7
       with:
         persist-credentials: false
-    # NOTE: Python is necessary for the pre-rendering (minification) step
-    - name: Install python
-      uses: actions/setup-python@v7
+    # The site is the Astro project in astro/. It reads its data and images from the
+    # repository root (data/, _assets/, _libs/timeline/), so Node is all the build needs:
+    # the Julia scripts at the root only prepare data files, which are committed.
+    - name: Install Node
+      uses: actions/setup-node@v7
       with:
-        python-version: '3.x'
-    # NOTE: Here you can install dependencies such as matplotlib if you use
-    # packages such as PyPlot.
-    # - run: pip install matplotlib
-    - name: Install Julia
-      uses: julia-actions/setup-julia@v3
-      with:
-        version: '1' # Latest stable Julia release.
-    # NOTE
-    #   The steps below ensure that NodeJS and Franklin are loaded then it
-    #   installs highlight.js which is needed for the prerendering step
-    #   (code highlighting + katex prerendering).
-    #   Then the environment is activated and instantiated to install all
-    #   Julia packages which may be required to successfully build your site.
-    #   The last line should be `optimize()` though you may want to give it
-    #   specific arguments, see the documentation or ?optimize in the REPL.
-    - run: julia -e '
-            using Pkg; Pkg.activate("."); Pkg.instantiate();
-            using NodeJS; run(`$(npm_cmd()) install highlight.js`);
-            using Franklin;
-            optimize()'
-    - name: Build and Deploy
+        node-version: 24
+        cache: npm
+        cache-dependency-path: astro/package-lock.json
+    - name: Build the site
+      working-directory: astro
+      run: |
+        npm ci
+        npm run build
+    # Files the pages link to but Astro does not build: PDFs and slides, at the addresses
+    # they have always had, and the images under /assets/ that other sites may link to.
+    - name: Add PDFs, slides and assets
+      run: |
+        cp -R pdfs astro/dist/pdfs
+        cp -R talks/. astro/dist/talks/
+        cp -R _assets astro/dist/assets
+    - name: Deploy
       uses: JamesIves/github-pages-deploy-action@v4
       with:
         token: ${{ secrets.GITHUB_TOKEN }}
         branch: gh-pages
-        folder: __site
+        folder: astro/dist

@@ -1,8 +1,12 @@
-# Astro spike
+# The website, in Astro
 
-A trial port of the whole site to [Astro](https://astro.build), to judge the look and the
-authoring experience before deciding on a migration (see `../MIGRATION.md`). The Franklin
-site is untouched and still builds from the repo root; nothing here is deployed.
+The site published at <https://briochemc.github.io>: a port of the Franklin site at the
+repo root to [Astro](https://astro.build). It still reads its data, images and page text
+from the Franklin sources one level up. A push to `main` builds and publishes it
+(`../.github/workflows/Deploy.yml`).
+
+Links to PDFs, slides and `/assets/` files do not work in `npm run dev`: those files are
+added beside the built pages by the deploy workflow (see `FILES` in `src/lib/site.ts`).
 
 ```sh
 cd astro
@@ -14,7 +18,7 @@ Needs Node 22 or later.
 
 **[PORTING.md](PORTING.md)** records how each Franklin page, function and piece of syntax
 was translated, how to regenerate the two generated inputs (`../data/articles.yaml` with
-Julia, `src/prose/` with `npm run import`), and what is left before a cutover.
+Julia, `src/prose/` with `npm run import`), and what is left of the Franklin site.
 
 ## Layout
 
@@ -25,7 +29,7 @@ Julia, `src/prose/` with `npm run import`), and what is left before a cutover.
   `Abstract`, `Hero`, `WidgetSlot`.
 - `src/content.config.ts`: reads `../data/*.yaml` as they are, with a schema for each.
 - `src/lib/`: `latex2html.ts` (a port of `../latex2html.jl`) and `site.ts`.
-- `src/scripts/`: `edge.ts` (the fluid edge), `flow.ts` (the flow in the sidebar),
-  `motion.ts` (one switch for all motion), `widget-slot.ts`, `toggle.ts`, `timeline.ts`.
+- `src/scripts/`: `edge.ts` (the sidebar's edge, a bracket traced from the current page's entry),
+  `widget-slot.ts`, `toggle.ts`, `timeline.ts`, `toc.ts` (the "On this page" column).
 - `src/widgets.ts`: which entry gets which live widget.
 - `src/prose/`: generated from the Franklin pages; do not edit.

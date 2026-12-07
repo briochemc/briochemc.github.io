@@ -4,7 +4,7 @@ I am a scientist with broad scientific training and expertise in modelling bioge
 As a postdoc for about a decade, I have worked on the ocean's nutrients, carbon, and oxygen cycles, and on their response to climate change.
 Since June 2026, I am a Lecturer (Education Focused) at the Climate Change Research Centre (CCRC) of UNSW, where I now split my time between teaching and research.
 
-I spent most of my time thinking about the fascinating mechanisms that drive the cycles of carbon, nutrients, and oxygen in the global ocean.
+I spent most of my time thinking about the mechanisms that drive the cycles of carbon, nutrients, and oxygen in the global ocean.
 To improve our understanding, I built numerical models of tracers in the ocean.
 This required engaging with a diverse range of research fields including biology, geology, chemistry, and physics.
 It also required deep knowledge of advanced mathematical and computational tools.

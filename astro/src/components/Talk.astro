@@ -7,6 +7,8 @@ import {titleHtml} from "../lib/latex2html";
 import Authors from "./Authors.astro";
 import Abstract from "./Abstract.astro";
 import WidgetSlot from "./WidgetSlot.astro";
+import Icon from "./Icon.astro";
+import type {IconName} from "../lib/icons";
 
 interface Props {
   talk: CollectionEntry<"talks">;
@@ -15,16 +17,17 @@ const {id, data} = Astro.props.talk;
 const widget = widgets[id];
 const seminar = data.seminar;
 
+// The symbols are the ones format_talk put on these buttons.
 const links = [
-  {label: "PDF", href: fileUrl(data.pdf)},
-  {label: "Keynote", href: fileUrl(data.keynote)},
-  {label: "PowerPoint", href: fileUrl(data.pptx)},
-  {label: "Repository", href: data.repo},
-  {label: "Slides", href: data.slides},
-  {label: "Video", href: data.video},
-  {label: "Notebook", href: data.notebook},
-  {label: "Link", href: data.link},
-].filter(link => link.href);
+  {label: "PDF", icon: "file", href: fileUrl(data.pdf)},
+  {label: "Keynote", icon: "apple", href: fileUrl(data.keynote)},
+  {label: "PowerPoint", icon: "powerpoint", href: fileUrl(data.pptx)},
+  {label: "Repository", icon: "github", href: data.repo},
+  {label: "Slides", icon: "pdf", href: data.slides},
+  {label: "Video", icon: "youtube", href: data.video},
+  {label: "Notebook", icon: "github", href: data.notebook},
+  {label: "Link", icon: "link", href: data.link},
+].filter(link => link.href) as {label: string; icon: IconName; href: string}[];
 ---
 
 <li class="entry" id={id}>
@@ -37,18 +40,25 @@ const links = [
         </p>
       )
     }
-    <p class="entry-meta">
-      {
-        seminar && (
+    {
+      seminar && (
+        <p class="entry-venue">
           <span class="venue">{seminar.url ? <a href={seminar.url}>{seminar.name}</a> : seminar.name}</span>
-        )
-      }
-      {seminar?.institute && <span>{seminar.institute}</span>}
-      {seminar?.university && <span>{seminar.university}</span>}
+          {[seminar.institute, seminar.university].filter(Boolean).map(part => `, ${part}`)}
+        </p>
+      )
+    }
+    <p class="entry-venue">
       <time datetime={data.date.toISOString().slice(0, 10)}>{longDate(data.date)}</time>
-      {seminar?.place && <span>{seminar.place}</span>}
-      {data.doi && <a href={`https://doi.org/${data.doi}`}>doi:{data.doi}</a>}
     </p>
+    {seminar?.place && <p class="entry-venue">{seminar.place}</p>}
+    {
+      data.doi && (
+        <p class="entry-doi">
+          doi: <a href={`https://doi.org/${data.doi}`}>{data.doi}</a>
+        </p>
+      )
+    }
     {
       (data.note || data.with) && (
         <p class="entry-more">
@@ -65,7 +75,12 @@ const links = [
       (data.abstract || links.length > 0) && (
         <p class="pills">
           {data.abstract && <Abstract id={id} part="button" />}
-          {links.map(link => <a class="pill" href={link.href}>{link.label}</a>)}
+          {links.map(link => (
+            <a class="pill" href={link.href}>
+              <Icon name={link.icon} />
+              {link.label}
+            </a>
+          ))}
         </p>
       )
     }

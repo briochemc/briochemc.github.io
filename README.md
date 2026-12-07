@@ -1,6 +1,10 @@
 # briochemc.github.io — Franklin.jl source
 
-Personal academic website for Benoît Pasquier. Built with [Franklin.jl](https://franklinjl.org/), deployed to GitHub Pages at <https://briochemc.github.io>.
+Personal academic website for Benoît Pasquier.
+
+> **The published site is now the Astro port in [`astro/`](astro/README.md)**, which reads its data (`data/`), images (`_assets/`), timeline (`_libs/timeline/`) and page text (`index.md`, `teaching.md`, `contact.md`) from this Franklin tree. CI builds and deploys `astro/`, not Franklin. The rest of this README describes the Franklin sources, which still build locally but are no longer deployed.
+
+Originally built with [Franklin.jl](https://franklinjl.org/), deployed to GitHub Pages at <https://briochemc.github.io>.
 
 This README is **not deployed** — Franklin ignores `README.md` and `LICENSE.md` at the repo root by default (see `config.md`). It's here to document the structure for future maintenance and possible migration to another static site generator.
 

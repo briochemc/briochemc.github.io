@@ -10,9 +10,14 @@ import picture from "../../../_assets/software.png";
 const entries = (await getCollection("bibliography")).sort((a, b) => a.data.order - b.data.order);
 const mine = entries.filter(e => e.data.biblatextype === "softwareowner");
 const contributed = entries.filter(e => e.data.biblatextype === "softwarecontributor");
+
+const sections = [
+  {id: "software-i-own", label: "Software I own"},
+  {id: "software-i-contributed-to", label: "Software I contributed to"},
+];
 ---
 
-<Base title="Software">
+<Base title="Software" sections={sections}>
   <Hero src={picture} alt="Network of connected components and modules" />
   <h1>Software</h1>
   <p class="lede">GitHub: <a href="https://github.com/briochemc">briochemc</a></p>

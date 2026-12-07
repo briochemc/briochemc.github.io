@@ -1,0 +1,12 @@
+---
+// One of the symbols of src/lib/icons.ts, drawn in the colour and at the size of the text
+// around it.
+import {icons, type IconName} from "../lib/icons";
+
+interface Props {
+  name: IconName;
+}
+const [width, height, , , path] = icons[Astro.props.name].icon;
+---
+
+<svg class="icon" viewBox={`0 0 ${width} ${height}`} aria-hidden="true"><path d={String(path)}></path></svg>

@@ -1,19 +1,24 @@
 ---
 import {ClientRouter} from "astro:transitions";
-import * as icons from "simple-icons";
+import Icon from "../components/Icon.astro";
 import {nav, profiles, cv} from "../nav";
-import {assetUrl} from "../lib/site";
+import {assetUrl, longDate, ME} from "../lib/site";
 import "../styles/site.css";
 
 interface Props {
   title: string;
+  /** The page's sections (its <h2>s, by id), listed in the "On this page" column on the
+   *  right. Shown when there are at least two. */
+  sections?: {id: string; label: string}[];
 }
-const {title} = Astro.props;
+const {title, sections = []} = Astro.props;
 const path = Astro.url.pathname;
+const built = new Date();
 ---
 
 <!doctype html>
-<html lang="en">
+<!-- Page changes are instant: no animation between the old page and the new one. -->
+<html lang="en" transition:animate="none">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -46,35 +51,57 @@ const path = Astro.url.pathname;
           {
             profiles.map(p => (
               <a href={p.href} target="_blank" rel="me noopener" aria-label={p.label} title={p.label}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[p.icon].path} /></svg>
+                <Icon name={p.icon} />
               </a>
             ))
           }
           <a href={assetUrl(cv)} target="_blank" rel="noopener" class="cv">CV</a>
         </div>
-        <button type="button" id="motion-toggle" aria-pressed="true">Motion on</button>
       </div>
 
-      <!-- The fluid edge (src/scripts/edge.ts) and, over it, the flow that runs through
-           the sidebar and out at the current page's entry (src/scripts/flow.ts). -->
+      <!-- The sidebar's edge: a bracket that opens from the current page's entry
+           (src/scripts/edge.ts). pathLength="1" lets each line be drawn from 0 to 1. -->
       <svg id="edge" aria-hidden="true">
         <path class="edge-fill"></path>
-        <path class="edge-echo"></path>
-        <path class="edge-line"></path>
+        <g class="bracket">
+          <path class="bracket-stem" pathLength="1"></path>
+          <path class="bracket-up" pathLength="1"></path>
+          <path class="bracket-down" pathLength="1"></path>
+          <circle class="bracket-dot" r="2.6"></circle>
+        </g>
       </svg>
-      <canvas id="flow" aria-hidden="true"></canvas>
     </aside>
 
     <main>
+      {
+        sections.length > 1 && (
+          <nav class="toc" aria-label="On this page">
+            <p>On this page</p>
+            <ul>
+              {sections.map(s => (
+                <li>
+                  <a href={`#${s.id}`}>{s.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
       <slot />
+      <!-- Franklin: _layout/page_foot.html. The date is the day the site was built. -->
+      <footer class="page-foot">
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>{" "}
+        {ME}. Last updated: <time datetime={built.toISOString().slice(0, 10)}>{longDate(built)}</time>. Website built
+        with <a href="https://astro.build">Astro</a>. See this website's code{" "}
+        <a href="https://github.com/briochemc/briochemc.github.io">on GitHub</a>.
+      </footer>
     </main>
 
     <script>
-      import "../scripts/motion.ts";
       import "../scripts/edge.ts";
-      import "../scripts/flow.ts";
       import "../scripts/widget-slot.ts";
       import "../scripts/toggle.ts";
+      import "../scripts/toc.ts";
       import "../scripts/timeline.ts";
     </script>
   </body>

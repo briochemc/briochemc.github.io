@@ -8,19 +8,19 @@ Below is a short list.
 
 ## Current teaching duties (CCRC, UNSW)
 
-**UNSW CLIM1001/GENS0401 (2026 to present).**
+**UNSW [CLIM1001/GENS0401 Introduction to Climate Change](https://www.unsw.edu.au/science/our-schools/bees/student-life-resources/courses/clim1001-introduction-to-climate-change) (2026 to present).**
 One of UNSW's largest courses, fully online and asynchronous, with about 1700 students in 2026 and still growing.
 With a small teaching team, I am leading its redesign: new lectures, a rebuilt Moodle site, interactive widgets (see [ClimateWidgets](https://github.com/briochemc/ClimateWidgets)), and assessments that still make sense in the age of AI.
 
-## Past teaching duties
-
-**UNSW CLIM3001/6001, Climate Systems Science (2026).**
+**UNSW [CLIM3001/6001 Climate Systems Science](https://www.unsw.edu.au/science/our-schools/bees/student-life-resources/courses/clim3001-climate-systems-science) (2026 to present).**
 In-person lectures for undergraduate and postgraduate students: on ocean biogeochemistry and on ocean and ice modelling.
 
-**UNSW MATH2089, Numerical Methods and Statistics (2016).**
+## Past teaching duties
+
+**UNSW [MATH2089 Numerical Methods and Statistics](https://www.unsw.edu.au/science/our-schools/maths/student-life-resources/undergraduate/undergraduate-courses/math2089-numerical-methods-and-statistics) (2016).**
 Computer-laboratory and theory tutorials in the School of Mathematics and Statistics, with excellent student feedback.
 
-**UNSW MATH3261/5285, Geophysical Fluid Dynamics (2014 to 2017).**
+**UNSW [MATH3261/5285 Geophysical Fluid Dynamics](https://www.unsw.edu.au/science/our-schools/maths/student-life-resources/undergraduate/undergraduate-courses/math3261-fluids-oceans-and-climates) (2014 to 2017).**
 Informal lecture support and Weather-in-a-tank demonstrations during my PhD, including a session for the Year-10 Work Experience Day.
 
 **University of California, Irvine (2018 to 2019).**

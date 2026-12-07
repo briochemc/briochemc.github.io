@@ -6,13 +6,12 @@
   --side: #eaf5f9;
   --line: #9dd3e0;
   --hair: #dbe8ee;
-  --flow: rgb(10 108 130 / 0.3);
   --me: rgb(214 81 8);
   --side-width: 15.5rem;
   --gutter: 4.5rem;
   font-family: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif;
   font-size: 17px;
-  line-height: 1.65;
+  line-height: 1.32;
   color: var(--ink);
   background: var(--paper);
   -webkit-text-size-adjust: 100%;
@@ -44,19 +43,8 @@ a:hover {
   border-radius: 4px;
 }
 
-/* ------------------------------------------------------------------ flow */
-
-/* Covers the sidebar and the strip the fluid edge moves in; flow.ts clips it to the edge. */
-#flow {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(100% + 3.5rem);
-  height: 100%;
-  pointer-events: none;
-  color: var(--flow); /* read by flow.ts as the streak colour */
-}
-.sidebar > :not(#flow, #edge) {
+/* Everything in the sidebar sits over its edge drawing. */
+.sidebar > :not(#edge) {
   position: relative;
   z-index: 1;
 }
@@ -130,27 +118,19 @@ a:hover {
 .profiles a:hover {
   color: var(--accent);
 }
-.profiles svg {
-  display: block;
-  width: 1.15rem;
-  height: 1.15rem;
+/* A symbol from src/lib/icons.ts: as tall as the type beside it, in its colour. */
+.icon {
+  height: 1em;
+  width: auto;
   fill: currentColor;
+  flex: none;
 }
-#motion-toggle {
-  font: inherit;
-  font-size: 0.72rem;
-  color: var(--muted);
-  background: none;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  padding: 0.1rem 0.6rem;
-  cursor: pointer;
-}
-#motion-toggle:hover {
-  color: var(--ink);
+.profiles .icon {
+  display: block;
+  height: 1.15rem;
 }
 
-/* The fluid edge hangs off the sidebar's right side, over the page's gutter. */
+/* The edge hangs off the sidebar's right side, over the page's gutter. */
 #edge {
   position: absolute;
   top: 0;
@@ -163,14 +143,19 @@ a:hover {
 .edge-fill {
   fill: var(--side);
 }
-.edge-line,
-.edge-echo {
+.bracket path {
   fill: none;
   stroke: var(--line);
-  stroke-width: 1.25;
+  stroke-width: 1.5;
+  stroke-dasharray: 1; /* of a pathLength of 1: edge.ts draws the line by moving the dash */
 }
-.edge-echo {
-  opacity: 0.45;
+.bracket-dot {
+  fill: var(--line);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.bracket[hidden] {
+  display: none;
 }
 
 /* ------------------------------------------------------------------ page */
@@ -178,37 +163,66 @@ a:hover {
 main {
   margin-left: var(--side-width);
   padding: 3.6rem 2.5rem 6rem var(--gutter);
-  view-transition-name: content;
 }
 main > * {
   max-width: 43rem;
 }
-main > .wide {
-  max-width: 62rem;
+
+/* "On this page": the page's sections, in a column to the right of the text. Only when
+   there is room for it beside the text column: 77rem of this page's 17px type, and a media
+   query's rem is the browser's 16px. */
+.toc {
+  display: none;
+}
+@media (min-width: 83rem) {
+  .toc {
+    display: block;
+    position: fixed;
+    top: 3.9rem;
+    left: calc(var(--side-width) + var(--gutter) + 43rem + 2.5rem);
+    width: 11rem;
+    font-size: 0.85rem;
+  }
+}
+.toc p {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--hair);
+}
+.toc a {
+  display: block;
+  margin-left: -1px;
+  padding: 0.25rem 0 0.25rem 0.8rem;
+  border-left: 1px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+.toc a:hover {
+  color: var(--ink);
+}
+.toc a[aria-current="true"] {
+  color: var(--accent);
+  border-left-color: var(--accent);
+}
+h2[id] {
+  scroll-margin-top: 1.5rem;
 }
 
-/* On a page change the new content drifts in from the sidebar's side. */
-::view-transition-old(content) {
-  animation: 0.14s ease-in both content-out;
-}
-::view-transition-new(content) {
-  animation: 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both content-in;
-}
-@keyframes content-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes content-in {
-  from {
-    opacity: 0;
-    transform: translateX(-14px);
-  }
-}
-[data-motion="off"]::view-transition-old(content),
-[data-motion="off"]::view-transition-new(content) {
-  animation-duration: 0.01s;
-  animation-delay: 0s;
+.page-foot {
+  margin-top: 4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hair);
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 h1 {
@@ -274,26 +288,27 @@ h1 ~ .hero {
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 1.5rem;
   align-items: start;
-  padding: 1.15rem 0;
+  padding: 0.85rem 0;
   border-top: 1px solid var(--hair);
 }
+/* One size of type for an entry's title and the lines under it, set close together. */
 .entry h3 {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 620;
   letter-spacing: -0.005em;
 }
-.entry-what {
-  margin: 0.1rem 0 0;
-}
+.entry-what,
+.entry-authors,
+.entry-venue,
+.entry-doi,
 .entry-more {
-  margin: 0.35rem 0 0;
-  font-size: 0.9rem;
-  color: var(--muted);
+  margin: 0;
 }
-.entry-authors {
-  margin: 0.2rem 0 0;
-  font-size: 0.9rem;
+.entry-venue,
+.entry-doi,
+.entry-more {
+  color: var(--muted);
 }
 .author {
   white-space: nowrap;
@@ -301,13 +316,8 @@ h1 ~ .hero {
 .author.me {
   color: var(--me);
 }
-.entry-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.1rem 0.9rem;
-  margin: 0.25rem 0 0;
-  font-size: 0.84rem;
-  color: var(--muted);
+.entry-doi {
+  overflow-wrap: anywhere;
 }
 .venue {
   font-style: italic;
@@ -316,9 +326,12 @@ h1 ~ .hero {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin: 0.55rem 0 0;
+  margin: 0.4rem 0 0;
 }
 .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
   font: inherit;
   font-size: 0.74rem;
   font-weight: 600;
@@ -342,41 +355,28 @@ h1 ~ .hero {
   padding: 0.1rem 0 0.1rem 1rem;
   border-left: 2px solid var(--line);
   font-size: 0.88rem;
-  line-height: 1.6;
+  line-height: 1.28;
   color: var(--muted);
 }
 
 /* Numbered lists count down to 1, so the number is also the running total. The list sets
    the counter to its length plus one (style="counter-reset: entry N"). */
 .entries.numbered > .entry {
-  position: relative;
   counter-increment: entry -1;
 }
-.entries.numbered > .entry::before {
+/* The number is inline at the start of the title, so the two share a baseline, and is
+   pulled back by its own width into the gutter, so the title does not move. */
+.entries.numbered > .entry h3::before {
   content: counter(entry);
-  position: absolute;
-  right: 100%;
-  top: 1.2rem;
-  margin-right: 0.9rem;
-  font-size: 0.8rem;
+  display: inline-block;
+  box-sizing: border-box;
+  width: 3.5rem;
+  margin-left: -3.5rem;
+  padding-right: 0.9rem;
+  text-align: right;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
-  color: var(--muted);
-  opacity: 0.7;
-}
-
-/* Talks: the year sits in the gutter beside its list. */
-.year {
-  position: relative;
-}
-.year > h2 {
-  position: absolute;
-  right: 100%;
-  top: 1.15rem;
-  margin: 0 0.9rem 0 0;
-  font-size: 0.8rem;
-  font-weight: 600;
   letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
   color: var(--muted);
   opacity: 0.7;
 }
@@ -438,8 +438,10 @@ widget-slot[open] .widget-panel {
   grid-template-rows: 1fr;
   opacity: 1;
 }
-[data-motion="off"] .widget-panel {
-  transition: none;
+@media (prefers-reduced-motion: reduce) {
+  .widget-panel {
+    transition: none;
+  }
 }
 .widget-fold {
   min-height: 0;
@@ -549,8 +551,7 @@ widget-slot[open] .widget-panel {
     transform: none;
   }
   .sidebar-foot,
-  #edge,
-  #flow {
+  #edge {
     display: none;
   }
   main {
@@ -560,12 +561,8 @@ widget-slot[open] .widget-panel {
   h1 {
     font-size: 1.9rem;
   }
-  .entries.numbered > .entry::before {
+  .entries.numbered > .entry h3::before {
     display: none;
-  }
-  .year > h2 {
-    position: static;
-    margin: 1.6rem 0 0.2rem;
   }
   .widget-teaser {
     width: 76px;
