@@ -636,6 +636,7 @@
   keynote: /talks/ACEAS_2026.key
   abstract: >
     Southern Ocean ventilation controls how heat, carbon, and tracers from the surface around Antarctica mix into the global deep ocean. A suite of recent ACCESS-OM2-01 experiments (0.1° resolution) perturbing winds and meltwater give insight into how Southern Ocean ventilation might change with global warming. Typical diagnostics such as dye tracers and young, non-equilibrated age fields characterise the early stages of ventilation change. But these cannot resolve the long-term equilibrium response that take millennia to fully develop. To fill this gap, I am developing a pipeline that combines GPU acceleration, distributed (MPI) parallelism, and a Newton-Krylov solver with a transport-matrix preconditioner to simulate equilibrated ventilation tracers and diagnostics from existing simulation outputs. The pipeline can currently deliver equilibrated ventilation diagnostics at 1° and 0.25° but not at 0.1° yet. I will present preliminary results showing how equilibrated deep-ocean ventilation varies across ACCESS-OM2-1 and OM2-025 and with recent circulation changes from OMIP2 ACCESS-OM2 archives. I will close on the state of the extension to 0.1°: either first equilibrated results, or the implementation work that still separates the current pipeline from that goal.
+
 - title: "Building and running global marine biogeochemistry models with AIBECS.jl: a hands-on tutorial"
   author:
     - Benoît Pasquier
@@ -645,3 +646,25 @@
     place: Woods Hole Oceanographic Institution, Woods Hole, MA, USA
   date: 2026-05-01
   repo: https://github.com/TMIP-code/notebooks
+
+
+
+- title: "Push it to the limit! Transport Matrices and high resolution"
+  author:
+    - Benoît Pasquier
+    - Laurie Menviel
+    - Gregory L. Wagner
+    - Simone Silvestri
+    - Alexis Montoison
+    - Taimoor Sohail
+    - Andrew Kiss
+    - François W. Primeau
+  key: Primeau2026
+  seminar:
+    name: François Primeau Symposium
+    place: Irvine, California, USA
+  date: 2026-12-04
+  keynote: /talks/PrimeauSymposium_2026.key
+  abstract: >
+    To celebrate François Primeau's legacy, this presentation is about the future of Transport Matrix applications. François was a pioneer in this space. He was a fantastic mathematician and a visionary. We owe him many powerful tools, in particular Transport Matrices (TMs), which recast ocean transport as sparse linear algebra. This opened the door of ocean modelling to many mathematical and computational applications, including spinning up ocean tracers, which is often very expensive, particularly at high resolution. However, TMs are typically used with direct linear solvers, which don't scale well with size. This confines TM applications to a low resolution/complexity "sweet spot". Iterative solvers based on Krylov subspace methods, however, offer a scalable alternative that deserves wider adoption. Here I present some fundamentals of Newton–Krylov methods, and then show promising preliminary results, pushing the limit of TM applications to ACCESS-OM2-01, which has a resolution of 0.1°×0.1°, i.e., with TM 1200× larger than those of the Ocean Circulation Inverse Model (OCIM). The framework I present combines Oceananigans, a GPU-accelerated fluid-dynamics solver, used to simulate passive ventilation tracers embedded in a prescribed periodic flow, with a GMRES-based Newton–Krylov solver that uses an aggressively coarsened TM-based preconditioner for fast convergence. I present the first ever fully equilibrated water age tracer at 0.1°×0.1° resolution, and maps of the global ventilation patterns from the surface to the ocean interior. I end with promising avenues for future impactful climate- and ocean-modelling research.
+
