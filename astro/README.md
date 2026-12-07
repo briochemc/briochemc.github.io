@@ -1,8 +1,8 @@
 # The website, in Astro
 
-The site published at <https://briochemc.github.io>: a port of the Franklin site at the
-repo root to [Astro](https://astro.build). It still reads its data, images and page text
-from the Franklin sources one level up. A push to `main` builds and publishes it
+The site published at <https://briochemc.github.io>, built with
+[Astro](https://astro.build). It was ported from a Franklin.jl site and still reads its
+data, images and page text from the repo root, one level up (see `../README.md`). A push to `main` builds and publishes it
 (`../.github/workflows/Deploy.yml`).
 
 Links to PDFs, slides and `/assets/` files do not work in `npm run dev`: those files are

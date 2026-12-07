@@ -10,9 +10,9 @@
 // two, in jobs.json), and the years it spans are painted black; a pinned marker does the
 // same for its year.
 //
-// Proof of concept. Plain ES module, no dependencies, so it can be imported from this site
-// (Franklin copies `_libs/` to `/libs/`) or from anywhere else. `createTimeline` returns a
-// DOM node; the auto-mount at the bottom fills the empty #cv-timeline container on the page.
+// Plain ES module, no dependencies. `createTimeline` returns a DOM node; the site mounts it
+// from astro/src/scripts/timeline.ts, with the data of jobs.json and items.json beside
+// this file.
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const PITCH = 0.5;            // vertical distance between year rows, in cells (a month is 1 wide)
@@ -536,18 +536,4 @@ export function createTimeline({firstYear, lastYear, positions, groups = {}, ite
   sizeIcons();
 
   return root;
-}
-
-// Auto-mount: if the page has a #cv-timeline container, render into it, replacing whatever
-// it holds. The data files sit next to this module: jobs.json has
-// the positions and groups, items.json the papers and talks (split here by first authorship).
-const host = document.getElementById("cv-timeline");
-if (host) {
-  const load = f => fetch(new URL(f, import.meta.url)).then(r => r.json());
-  Promise.all([load("jobs.json"), load("items.json").catch(() => ({}))])
-    .then(([data, {papers = [], talks = []}]) => host.replaceChildren(createTimeline({
-      ...data,
-      items: {papersFirst: papers.filter(p => p.first), papersOther: papers.filter(p => !p.first), talks},
-    })))
-    .catch(err => console.error("cv-timeline: could not render", err));
 }

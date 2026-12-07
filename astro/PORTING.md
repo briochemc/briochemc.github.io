@@ -2,8 +2,9 @@
 
 A record of how each part of the Franklin site was carried over to the Astro site in this
 folder, so that the port can be repeated, checked or finished. Written against Astro 7.4,
-first on the `astro-spike` branch. The Franklin sources are untouched and still build from
-the repo root, but it is the Astro site that is published (see "The cutover" below).
+first on the `astro-spike` branch. The Astro site is the one published and the Franklin
+site has since been deleted (see "The cutover" below), so the Franklin files named here
+are in the git history only.
 
 ## The idea
 
@@ -17,7 +18,6 @@ Nothing was moved. The Astro site reads the Franklin tree one level up:
 | images | `../_assets/` | imported in the pages, resized by Astro |
 | interactive CV | `../_libs/timeline/` | imported by `src/scripts/timeline.ts` |
 
-So while both sites exist, an edit to the data shows up in both.
 
 ## To rebuild from scratch
 
@@ -62,7 +62,7 @@ needs Node and nothing else. Julia is a tool for preparing data, as it already i
 | `bib.jl`: `format_bibtex_entry` | `src/components/Entry.astro` | |
 | `talks.jl`: `hfun_talks`, `format_talk`, `fomat_seminar`, `format_duration` | `talks.astro`, `src/components/Talk.astro`, `longDate` in `src/lib/site.ts` | |
 | `names.jl`: `hfun_person` | `src/components/Authors.astro` | full name from `names.yaml` if listed, my name in colour. The footnote icons and links were already switched off in the Julia |
-| `latex2html.jl` | `src/lib/latex2html.ts` | the same list, in the same order, applied in one pass as Julia's `replace` does. **Keep the two in step.** |
+| `latex2html.jl` | `src/lib/latex2html.ts` | the same list, in the same order, applied in one pass as Julia's `replace` did |
 | `yaml.jl` (icon and button helpers) | the `.pill` links in `Entry.astro` and `Talk.astro` | the same symbol and label on each button |
 | the `myFunction(id)` abstract toggle in `foot.html` | `src/scripts/toggle.ts` + `src/components/Abstract.astro` | |
 | `{{ispage x}}active{{end}}` in `pgwrap.html` | `aria-current` in `Base.astro`, kept up to date by `src/scripts/edge.ts` | the sidebar persists across pages, so the mark is moved in the browser |
@@ -107,15 +107,25 @@ publishes `astro/dist` to the `gh-pages` branch. Page addresses (`/publications/
 build's copies of `/data/`, `/libs/`, `/css/`, `/network/` and the `.jl` files are no
 longer published.
 
-The Franklin sources are still in the repo and Astro still reads from them. To finish:
+The Franklin site itself has been deleted from the repo: its pages (`config.md`,
+`publications.md`, `software.md`, `talks.md`, `resume.md`, `404.md`), `_layout/`, `_css/`,
+`_rss/`, the KaTeX and highlight.js copies in `_libs/`, and the Julia files that only
+built pages (`utils.jl`, `talks.jl`, `teaching.jl`, `names.jl`, `yaml.jl`,
+`latex2html.jl`). The tables above name them as a record; they are in the git history
+before the commit that removed them.
+
+What Astro still reads from the repo root, and what could be done to finish:
 
 1. **Data and assets.** Move `data/`, `_assets/` and `_libs/timeline/` inside `astro/` and
    fix the `../` paths (they are all in `src/content.config.ts`, `src/lib/site.ts`,
    `src/scripts/timeline.ts`, `scripts/import-franklin.mjs`, the image imports of the pages
    and the copy step of the workflow).
-2. **Prose.** Make `src/prose/*.md` the files that are edited, and delete the import script.
-3. **Franklin.** Delete the Franklin pages, `_layout/`, `_css/`, `config.md` and the Julia
-   files no export script includes.
+2. **Prose.** `index.md`, `teaching.md` and `contact.md` are still written in Franklin's
+   syntax and copied by `npm run import`. Make `src/prose/*.md` the files that are edited,
+   and delete the three pages and the import script.
+3. **Julia.** `articles_export.jl` needs `bib.jl` only for its first part (parsing the
+   `.bib`, the `NAMES` table, the PDF check); the `hfun_*` functions after it are unused.
+   `Project.toml` still lists Franklin and NodeJS.
 
 ## New in the Astro site (not a translation)
 

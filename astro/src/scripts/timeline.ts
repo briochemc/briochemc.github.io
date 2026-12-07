@@ -1,6 +1,5 @@
-// Mounts the interactive CV on the resume page. The module and its two data files are the
-// Franklin site's own (../_libs/timeline/), imported here so there is one copy of each;
-// they are only downloaded when the page is opened.
+// Mounts the interactive CV on the resume page. The module and its two data files are in
+// _libs/timeline/ at the repo root; they are only downloaded when the page is opened.
 async function mount() {
   const host = document.getElementById("cv");
   if (!host || host.childElementCount) return;

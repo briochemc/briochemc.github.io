@@ -1,5 +1,5 @@
 ---
-// Franklin: resume.md. The timeline is ../../../_libs/timeline/timeline.js, used as it is.
+// The timeline is ../../../_libs/timeline/timeline.js.
 import Base from "../layouts/Base.astro";
 import {assetUrl} from "../lib/site";
 ---
@@ -13,7 +13,6 @@ import {assetUrl} from "../lib/site";
     now (mostly thanks to AI). I hope this demonstrates how I like to visualise data. Hover over the timeline snake and the
     markers (papers and talks/posters) for more details, or click/tap them to keep the details on screen!
   </p>
-  <!-- Not "cv-timeline": the module mounts itself on that id and fetches its data by URL,
-       which does not survive bundling. src/scripts/timeline.ts mounts it here instead. -->
+  <!-- src/scripts/timeline.ts mounts the timeline here. -->
   <div id="cv"></div>
 </Base>
