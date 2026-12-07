@@ -27,14 +27,10 @@ body {
   margin: 0;
 }
 
+/* Links are told apart by their colour alone: no underline. */
 a {
   color: var(--accent);
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  text-underline-offset: 0.18em;
-  transition: text-decoration-color 0.15s;
-}
-a:hover {
-  text-decoration-color: currentColor;
+  text-decoration: none;
 }
 
 :focus-visible {
@@ -67,7 +63,6 @@ a:hover {
   font-weight: 650;
   letter-spacing: -0.015em;
   color: var(--ink);
-  text-decoration: none;
 }
 
 .sidebar nav {
@@ -84,7 +79,6 @@ a:hover {
   gap: 0.4em;
   padding: 0.42rem 1rem 0.42rem 0;
   color: var(--muted);
-  text-decoration: none;
   transition: color 0.2s, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .sidebar nav a:hover,
@@ -110,7 +104,6 @@ a:hover {
 }
 .profiles a {
   color: var(--muted);
-  text-decoration: none;
   font-weight: 600;
   font-size: 0.85rem;
   transition: color 0.2s;
@@ -204,7 +197,6 @@ main > * {
   padding: 0.25rem 0 0.25rem 0.8rem;
   border-left: 1px solid transparent;
   color: var(--muted);
-  text-decoration: none;
 }
 .toc a:hover {
   color: var(--ink);
@@ -341,7 +333,6 @@ h1 ~ .hero {
   border-radius: 99px;
   background: var(--paper);
   color: var(--accent);
-  text-decoration: none;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
