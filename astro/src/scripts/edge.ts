@@ -20,7 +20,7 @@ const fill = svg.querySelector<SVGPathElement>(".edge-fill")!;
 const line = svg.querySelector<SVGPathElement>(".edge-line")!;
 const echo = svg.querySelector<SVGPathElement>(".edge-echo")!;
 
-const BASE = 12; // resting distance of the curve from the sidebar's straight edge, px
+export const BASE = 12; // resting distance of the curve from the sidebar's straight edge, px
 const SWELL = [
   {amp: 3.2, length: 230, speed: 0.21, phase: 0},
   {amp: 2.0, length: 131, speed: -0.13, phase: 1.3},
@@ -109,8 +109,24 @@ function curve(bulge: typeof lead, lag: number, scale: number) {
   return path;
 }
 
+let front = "";
+
+/** What the flow in the sidebar (flow.ts) needs to know about the edge: where the bulge
+ *  is, how far out it is (0 to 1), and the curve itself, in the edge SVG's coordinates. */
+export const edge = {
+  get y() {
+    return lead.y.x;
+  },
+  get size() {
+    return Math.max(0, Math.min(1, lead.size.x));
+  },
+  get curve() {
+    return front;
+  },
+};
+
 function draw() {
-  const front = curve(lead, 0, 1);
+  front = curve(lead, 0, 1);
   line.setAttribute("d", front);
   fill.setAttribute("d", `${front}L-2,${height + STEP}L-2,${-STEP}Z`);
   echo.setAttribute("d", curve(trail, 2.5, 1.9));

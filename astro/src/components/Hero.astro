@@ -1,0 +1,23 @@
+---
+// The picture at the top of a page (Franklin's <figure class="page-hero">).
+import {Image} from "astro:assets";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** Narrower than the text column, as a fraction of it. */
+  width?: number;
+}
+const {src, alt, width = 1} = Astro.props;
+---
+
+<figure class="hero" style={width < 1 ? `max-width:${43 * width}rem` : undefined}>
+  <Image src={src} alt={alt} widths={[720, 1440]} sizes="(min-width: 60rem) 43rem, 100vw" />
+  {
+    Astro.slots.has("default") && (
+      <figcaption>
+        <slot />
+      </figcaption>
+    )
+  }
+</figure>

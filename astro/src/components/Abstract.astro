@@ -1,0 +1,25 @@
+---
+// The two halves of a collapsible abstract: <Abstract.Button> does not exist in Astro, so
+// this one component renders either the button (part="button") or the text (part="text"),
+// which lets the button sit in the row of links and the text span the entry underneath.
+// The click is handled once for the whole site in src/scripts/toggle.ts.
+import {latex2html} from "../lib/latex2html";
+
+interface Props {
+  id: string;
+  part: "button" | "text";
+  text?: string;
+}
+const {id, part, text = ""} = Astro.props;
+const target = `${id}-abstract`;
+---
+
+{
+  part === "button" ? (
+    <button type="button" class="pill" data-toggle={target} aria-expanded="false" aria-controls={target}>
+      Abstract
+    </button>
+  ) : (
+    <blockquote class="abstract" id={target} hidden set:html={latex2html(text.trim())} />
+  )
+}

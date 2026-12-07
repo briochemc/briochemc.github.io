@@ -1,0 +1,23 @@
+---
+// An author list, as names.jl's hfun_person wrote it: each name is looked up in
+// data/names.yaml and shown in its full form if it is there, as written if not, with my
+// own name picked out. Each name is kept on one line.
+import {getCollection} from "astro:content";
+
+interface Props {
+  names: string[];
+}
+const {names} = Astro.props;
+const people = new Map((await getCollection("people")).map(p => [p.id, p.data.name.full]));
+---
+
+<span class="authors">
+  {
+    names.map((name, i) => (
+      <>
+        <span class:list={["author", {me: name.includes("Pasquier")}]}>{people.get(name) ?? name}</span>
+        {i < names.length - 1 && ", "}
+      </>
+    ))
+  }
+</span>

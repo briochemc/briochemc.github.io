@@ -39,6 +39,7 @@ yaml.jl                         Small HTML helpers (icons, link buttons)
 latex2html.jl                   LaTeX → HTML char map (chemistry, isotopes)
 timeline.jl, timeline3D.jl      CairoMakie scripts that produce timeline.svg
 timeline_items.jl               Exports papers + talks dates to _libs/timeline/items.json
+articles_export.jl              Exports data/articles.bib to data/articles.yaml (for the Astro spike in astro/)
 utils.jl                        Demo HFuns + hfun_projectslist; includes the above
 
 Project.toml, Manifest.toml     Julia env (Franklin, Bibliography, YAML, NodeJS)

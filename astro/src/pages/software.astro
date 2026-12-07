@@ -1,20 +1,28 @@
 ---
+// Franklin: software.md, {{bibliography softwareowner}} / softwarecontributor.
 import {getCollection} from "astro:content";
 import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
 import Entry from "../components/Entry.astro";
+import picture from "../../../_assets/software.png";
 
+// Software has no dates: it is listed in the order of data/bibliography.yaml.
 const entries = (await getCollection("bibliography")).sort((a, b) => a.data.order - b.data.order);
 const mine = entries.filter(e => e.data.biblatextype === "softwareowner");
 const contributed = entries.filter(e => e.data.biblatextype === "softwarecontributor");
 ---
 
 <Base title="Software">
+  <Hero src={picture} alt="Network of connected components and modules" />
   <h1>Software</h1>
   <p class="lede">GitHub: <a href="https://github.com/briochemc">briochemc</a></p>
+
+  <h2 id="software-i-own">Software I own ({mine.length})</h2>
   <ul class="entries">
     {mine.map(entry => <Entry entry={entry} />)}
   </ul>
-  <h2>Contributions</h2>
+
+  <h2 id="software-i-contributed-to">Software I contributed to ({contributed.length})</h2>
   <ul class="entries">
     {contributed.map(entry => <Entry entry={entry} />)}
   </ul>

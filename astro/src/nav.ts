@@ -1,15 +1,11 @@
-const LIVE = "https://briochemc.github.io";
-
-// Only the first two pages are ported in this spike; the rest point at the live
-// Franklin site so the menu can still be judged at its real length.
 export const nav = [
   {label: "About me", href: "/"},
-  {label: "Interactive CV", href: LIVE + "/resume/"},
-  {label: "Publications", href: LIVE + "/publications/"},
-  {label: "Talks/Posters", href: LIVE + "/talks/"},
+  {label: "Interactive CV", href: "/resume/"},
+  {label: "Publications", href: "/publications/"},
+  {label: "Talks/Posters", href: "/talks/"},
   {label: "Software", href: "/software/"},
-  {label: "Teaching", href: LIVE + "/teaching/"},
-  {label: "Contact", href: LIVE + "/contact/"},
+  {label: "Teaching", href: "/teaching/"},
+  {label: "Contact", href: "/contact/"},
 ];
 
 export const profiles = [
@@ -18,4 +14,4 @@ export const profiles = [
   {label: "GitHub", icon: "siGithub", href: "https://github.com/briochemc"},
 ] as const;
 
-export const cv = LIVE + "/pdfs/CV_benoit_pasquier.pdf";
+export const cv = "/pdfs/CV_benoit_pasquier.pdf";

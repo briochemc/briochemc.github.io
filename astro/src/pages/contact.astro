@@ -1,0 +1,14 @@
+---
+// Franklin: contact.md. The address is prose; the email line and the picture were raw HTML.
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import {Content} from "../prose/contact.md";
+import picture from "../../../_assets/oceanmathglasses3.jpeg";
+---
+
+<Base title="Contact">
+  <h1>Contact</h1>
+  <Content />
+  <p>email: <a href="mailto:b.pasquier@unsw.edu.au">b.pasquier@unsw.edu.au</a></p>
+  <Hero src={picture} alt="The Ocean through the Lense of the Mathematician" width={0.8} />
+</Base>

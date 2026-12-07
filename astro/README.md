@@ -1,8 +1,8 @@
 # Astro spike
 
-A trial port of two pages (About me, Software) to [Astro](https://astro.build), to judge the
-look and the authoring experience before deciding on a migration (see `../MIGRATION.md`).
-The Franklin site is untouched and still builds from the repo root; nothing here is deployed.
+A trial port of the whole site to [Astro](https://astro.build), to judge the look and the
+authoring experience before deciding on a migration (see `../MIGRATION.md`). The Franklin
+site is untouched and still builds from the repo root; nothing here is deployed.
 
 ```sh
 cd astro
@@ -12,17 +12,20 @@ npm run dev      # http://localhost:4321
 
 Needs Node 22 or later.
 
-## What is in it
+**[PORTING.md](PORTING.md)** records how each Franklin page, function and piece of syntax
+was translated, how to regenerate the two generated inputs (`../data/articles.yaml` with
+Julia, `src/prose/` with `npm run import`), and what is left before a cutover.
 
-- `src/layouts/Base.astro`: the page shell. The sidebar and the background canvas are
-  persisted across page changes, so their animations never restart.
-- `src/scripts/edge.ts`: the fluid edge between the sidebar and the page.
-- `src/scripts/flow.ts`: the background, particles in a double-gyre flow.
-- `src/scripts/motion.ts`: one switch for all motion (system preference, then the button).
-- `src/content.config.ts`: reads `../data/bibliography.yaml` as it is, with a schema.
-- `src/widgets.ts`: which entry gets which live widget. `src/components/WidgetSlot.astro`
-  and `src/scripts/widget-slot.ts` show it: a thumbnail beside the entry that unfolds the
-  widget underneath and only then loads its module.
-- `src/about.md`: the prose of `../index.md`, copied without the Franklin syntax.
+## Layout
 
-The other menu entries open the live Franklin site.
+- `src/pages/`: one file per page.
+- `src/layouts/Base.astro`: the page shell. The sidebar persists across page changes, so
+  its animations never restart.
+- `src/components/`: `Entry` (paper, thesis, preprint, software), `Talk`, `Authors`,
+  `Abstract`, `Hero`, `WidgetSlot`.
+- `src/content.config.ts`: reads `../data/*.yaml` as they are, with a schema for each.
+- `src/lib/`: `latex2html.ts` (a port of `../latex2html.jl`) and `site.ts`.
+- `src/scripts/`: `edge.ts` (the fluid edge), `flow.ts` (the flow in the sidebar),
+  `motion.ts` (one switch for all motion), `widget-slot.ts`, `toggle.ts`, `timeline.ts`.
+- `src/widgets.ts`: which entry gets which live widget.
+- `src/prose/`: generated from the Franklin pages; do not edit.

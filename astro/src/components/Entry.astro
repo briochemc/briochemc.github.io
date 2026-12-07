@@ -1,38 +1,77 @@
 ---
-// One bibliography entry (software, for this spike), with its live widget if
-// src/widgets.ts has one for it.
+// One bibliography entry: a paper, a thesis, a preprint or a piece of software. A port of
+// format_bibtex_entry in ../../../bib.jl. If src/widgets.ts has a live widget for the
+// entry's key, it goes beside the text.
 import type {CollectionEntry} from "astro:content";
 import {widgets} from "../widgets";
+import {fileUrl, ME} from "../lib/site";
+import {titleHtml} from "../lib/latex2html";
+import Authors from "./Authors.astro";
+import Abstract from "./Abstract.astro";
 import WidgetSlot from "./WidgetSlot.astro";
 
 interface Props {
-  entry: CollectionEntry<"bibliography">;
+  entry: CollectionEntry<"bibliography"> | CollectionEntry<"articles">;
 }
 const {id, data} = Astro.props.entry;
 const widget = widgets[id];
+const software = data.biblatextype.startsWith("software");
 
-const ME = "Benoît Pasquier";
-// Titles are written "Name.jl: what it does"; show the two parts separately.
-const [name, ...rest] = data.title.split(": ");
-const description = rest.join(": ") || data.journaltitle;
-const others = data.author.filter(a => a !== ME);
+// Software titles are written "Name.jl: what it does"; show the two parts separately.
+const [name, ...rest] = software ? data.title.split(": ") : [data.title];
+const what = software ? rest.join(": ") || data.journaltitle : undefined;
+const venue = software ? undefined : (data.school ?? data.journaltitle);
+const coauthors = data.author.filter(a => a !== ME);
+// An abstract that only repeats the one-line description adds nothing.
+const abstract = data.abstract && data.abstract.trim() !== what ? data.abstract : undefined;
+const eprint = data.eprint && (data.biblatextype === "online" || !data.journaltitle);
+
 const links = [
-  data.github && {label: "GitHub", href: data.github},
-  data.link && {label: "Docs", href: data.link},
-  data.doi && {label: "DOI", href: `https://doi.org/${data.doi}`},
-].filter(link => !!link);
+  {label: "PDF", href: fileUrl(data.pdf)},
+  {label: "Supplement", href: fileUrl(data.supp)},
+  {label: software ? "GitHub" : "Repository", href: data.github},
+  {label: "Docs", href: software ? data.link : undefined},
+].filter(link => link.href);
 ---
 
 <li class="entry" id={id}>
   <div class="entry-text">
-    <h3>{name}</h3>
-    {description && <p class="entry-what">{description}</p>}
-    {data.abstract && data.abstract.trim() !== description && <p class="entry-more">{data.abstract}</p>}
+    <h3 set:html={titleHtml(name)} />
+    {what && <p class="entry-what">{what}</p>}
+    {
+      software
+        ? coauthors.length > 0 && (
+            <p class="entry-authors">
+              with <Authors names={coauthors} />
+            </p>
+          )
+        : (
+            <p class="entry-authors">
+              <Authors names={data.author} />
+            </p>
+          )
+    }
     <p class="entry-meta">
+      {venue && <span class="venue">{venue}</span>}
       {data.year && <span>{data.year}</span>}
-      {others.length > 0 && <span>with {others.join(", ")}</span>}
-      {links.map(link => <a href={link.href}>{link.label}</a>)}
+      {data.doi && <a href={`https://doi.org/${data.doi}`}>doi:{data.doi}</a>}
+      {
+        eprint && (
+          <a href={(data.eprinttype?.toLowerCase() === "arxiv" ? "https://arxiv.org/abs/" : "") + data.eprint}>
+            {data.eprinttype} {data.eprint}
+          </a>
+        )
+      }
     </p>
+    {
+      (abstract || links.length > 0) && (
+        <p class="pills">
+          {abstract && <Abstract id={id} part="button" />}
+          {links.map(link => <a class="pill" href={link.href}>{link.label}</a>)}
+        </p>
+      )
+    }
+    {abstract && <Abstract id={id} part="text" text={abstract} />}
   </div>
   {widget && <WidgetSlot id={id} widget={widget} />}
 </li>

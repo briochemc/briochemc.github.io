@@ -1,0 +1,75 @@
+---
+// One talk or poster. A port of format_talk in ../../../talks.jl.
+import type {CollectionEntry} from "astro:content";
+import {widgets} from "../widgets";
+import {fileUrl, longDate} from "../lib/site";
+import {titleHtml} from "../lib/latex2html";
+import Authors from "./Authors.astro";
+import Abstract from "./Abstract.astro";
+import WidgetSlot from "./WidgetSlot.astro";
+
+interface Props {
+  talk: CollectionEntry<"talks">;
+}
+const {id, data} = Astro.props.talk;
+const widget = widgets[id];
+const seminar = data.seminar;
+
+const links = [
+  {label: "PDF", href: fileUrl(data.pdf)},
+  {label: "Keynote", href: fileUrl(data.keynote)},
+  {label: "PowerPoint", href: fileUrl(data.pptx)},
+  {label: "Repository", href: data.repo},
+  {label: "Slides", href: data.slides},
+  {label: "Video", href: data.video},
+  {label: "Notebook", href: data.notebook},
+  {label: "Link", href: data.link},
+].filter(link => link.href);
+---
+
+<li class="entry" id={id}>
+  <div class="entry-text">
+    <h3 set:html={titleHtml(data.title)} />
+    {
+      data.author.length > 0 && (
+        <p class="entry-authors">
+          <Authors names={data.author} />
+        </p>
+      )
+    }
+    <p class="entry-meta">
+      {
+        seminar && (
+          <span class="venue">{seminar.url ? <a href={seminar.url}>{seminar.name}</a> : seminar.name}</span>
+        )
+      }
+      {seminar?.institute && <span>{seminar.institute}</span>}
+      {seminar?.university && <span>{seminar.university}</span>}
+      <time datetime={data.date.toISOString().slice(0, 10)}>{longDate(data.date)}</time>
+      {seminar?.place && <span>{seminar.place}</span>}
+      {data.doi && <a href={`https://doi.org/${data.doi}`}>doi:{data.doi}</a>}
+    </p>
+    {
+      (data.note || data.with) && (
+        <p class="entry-more">
+          {data.note && <span set:html={data.note} />}
+          {data.with && (
+            <span>
+              with <Authors names={data.with} />
+            </span>
+          )}
+        </p>
+      )
+    }
+    {
+      (data.abstract || links.length > 0) && (
+        <p class="pills">
+          {data.abstract && <Abstract id={id} part="button" />}
+          {links.map(link => <a class="pill" href={link.href}>{link.label}</a>)}
+        </p>
+      )
+    }
+    {data.abstract && <Abstract id={id} part="text" text={data.abstract} />}
+  </div>
+  {widget && <WidgetSlot id={id} widget={widget} />}
+</li>

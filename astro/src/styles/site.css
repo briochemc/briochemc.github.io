@@ -1,12 +1,13 @@
 :root {
   --ink: #1c2a31;
   --muted: #5a6b72;
-  --accent: #0b776d;
+  --accent: #0a6c82;
   --paper: #ffffff;
-  --side: #edf7f5;
-  --line: #a9ddd5;
-  --hair: #dfeceb;
-  --flow: rgb(11 119 109 / 0.15);
+  --side: #eaf5f9;
+  --line: #9dd3e0;
+  --hair: #dbe8ee;
+  --flow: rgb(10 108 130 / 0.3);
+  --me: rgb(214 81 8);
   --side-width: 15.5rem;
   --gutter: 4.5rem;
   font-family: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif;
@@ -45,14 +46,19 @@ a:hover {
 
 /* ------------------------------------------------------------------ flow */
 
+/* Covers the sidebar and the strip the fluid edge moves in; flow.ts clips it to the edge. */
 #flow {
-  position: fixed;
-  inset: 0;
-  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% + 3.5rem);
   height: 100%;
-  z-index: -1;
   pointer-events: none;
   color: var(--flow); /* read by flow.ts as the streak colour */
+}
+.sidebar > :not(#flow, #edge) {
+  position: relative;
+  z-index: 1;
 }
 
 /* --------------------------------------------------------------- sidebar */
@@ -101,10 +107,6 @@ a:hover {
 .sidebar nav a[aria-current="page"] {
   color: var(--accent);
   font-weight: 600;
-}
-.sidebar .ext {
-  font-size: 0.75em;
-  opacity: 0.5;
 }
 
 .sidebar-foot {
@@ -181,6 +183,9 @@ main {
 main > * {
   max-width: 43rem;
 }
+main > .wide {
+  max-width: 62rem;
+}
 
 /* On a page change the new content drifts in from the sidebar's side. */
 ::view-transition-old(content) {
@@ -216,7 +221,14 @@ h1 {
 h2 {
   font-size: 1.25rem;
   letter-spacing: -0.01em;
-  margin: 3.2rem 0 0.6rem;
+  margin: 3rem 0 0.6rem;
+}
+main li {
+  margin: 0.3em 0;
+}
+.not-found {
+  padding: 4rem 0;
+  text-align: center;
 }
 p {
   margin: 0 0 1.15em;
@@ -227,6 +239,9 @@ p {
 
 .hero {
   margin: 0 0 2rem;
+}
+h1 ~ .hero {
+  margin-top: 2rem;
 }
 .hero img {
   display: block;
@@ -276,13 +291,94 @@ p {
   font-size: 0.9rem;
   color: var(--muted);
 }
+.entry-authors {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+}
+.author {
+  white-space: nowrap;
+}
+.author.me {
+  color: var(--me);
+}
 .entry-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.1rem 0.9rem;
-  margin: 0.4rem 0 0;
+  margin: 0.25rem 0 0;
   font-size: 0.84rem;
   color: var(--muted);
+}
+.venue {
+  font-style: italic;
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.55rem 0 0;
+}
+.pill {
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 0.08rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--accent);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.pill:hover,
+.pill[aria-expanded="true"] {
+  background: var(--side);
+  border-color: var(--accent);
+}
+.abstract {
+  margin: 0.8rem 0 0.2rem;
+  padding: 0.1rem 0 0.1rem 1rem;
+  border-left: 2px solid var(--line);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* Numbered lists count down to 1, so the number is also the running total. The list sets
+   the counter to its length plus one (style="counter-reset: entry N"). */
+.entries.numbered > .entry {
+  position: relative;
+  counter-increment: entry -1;
+}
+.entries.numbered > .entry::before {
+  content: counter(entry);
+  position: absolute;
+  right: 100%;
+  top: 1.2rem;
+  margin-right: 0.9rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+/* Talks: the year sits in the gutter beside its list. */
+.year {
+  position: relative;
+}
+.year > h2 {
+  position: absolute;
+  right: 100%;
+  top: 1.15rem;
+  margin: 0 0.9rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  opacity: 0.7;
 }
 
 /* ---------------------------------------------------------------- widget */
@@ -321,7 +417,7 @@ widget-slot {
 }
 .widget-teaser:hover {
   border-color: var(--line);
-  box-shadow: 0 6px 18px -8px rgb(11 119 109 / 0.45);
+  box-shadow: 0 6px 18px -8px rgb(10 108 130 / 0.45);
   transform: translateY(-2px);
 }
 widget-slot:not([open]) .when-open,
@@ -354,7 +450,7 @@ widget-slot[open] .widget-panel {
   border: 1px solid var(--hair);
   border-radius: 14px;
   background: var(--paper);
-  box-shadow: 0 14px 40px -24px rgb(11 119 109 / 0.5);
+  box-shadow: 0 14px 40px -24px rgb(10 108 130 / 0.5);
 }
 .widget-card header {
   display: flex;
@@ -453,7 +549,8 @@ widget-slot[open] .widget-panel {
     transform: none;
   }
   .sidebar-foot,
-  #edge {
+  #edge,
+  #flow {
     display: none;
   }
   main {
@@ -462,6 +559,13 @@ widget-slot[open] .widget-panel {
   }
   h1 {
     font-size: 1.9rem;
+  }
+  .entries.numbered > .entry::before {
+    display: none;
+  }
+  .year > h2 {
+    position: static;
+    margin: 1.6rem 0 0.2rem;
   }
   .widget-teaser {
     width: 76px;

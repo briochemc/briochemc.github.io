@@ -1,0 +1,42 @@
+---
+// Franklin: publications.md, {{bibliography article}} / thesis / online.
+import {getCollection} from "astro:content";
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import Entry from "../components/Entry.astro";
+import {monthNumber} from "../lib/site";
+import picture from "../../../_assets/publications.png";
+
+// Papers come from data/articles.yaml, newest first.
+const when = (e: {data: {year?: string; month?: string}}) => Number(e.data.year ?? 0) * 12 + monthNumber(e.data.month);
+const articles = (await getCollection("articles")).sort((a, b) => when(b) - when(a) || a.id.localeCompare(b.id));
+
+// The thesis and the preprints are written by hand in data/bibliography.yaml.
+const others = (await getCollection("bibliography")).sort((a, b) => a.data.order - b.data.order);
+const theses = others.filter(e => e.data.biblatextype === "thesis");
+const preprints = others.filter(e => e.data.biblatextype === "online");
+---
+
+<Base title="Publications">
+  <Hero src={picture} alt="Stacks of papers and figures" />
+  <h1>Publications</h1>
+  <p class="lede">
+    Google Scholar: <a href="https://scholar.google.com/citations?user=yQb2Pm4AAAAJ">Benoit Pasquier</a><br />
+    ORCID: <a href="https://orcid.org/0000-0002-3838-5976">0000-0002-3838-5976</a>
+  </p>
+
+  <h2 id="peer-reviewed-articles">Peer-reviewed articles ({articles.length})</h2>
+  <ol class="entries numbered" reversed style={`counter-reset: entry ${articles.length + 1}`}>
+    {articles.map(entry => <Entry entry={entry} />)}
+  </ol>
+
+  <h2 id="thesis">Thesis</h2>
+  <ol class="entries">
+    {theses.map(entry => <Entry entry={entry} />)}
+  </ol>
+
+  <h2 id="preprints">Preprints</h2>
+  <ol class="entries numbered" reversed style={`counter-reset: entry ${preprints.length + 1}`}>
+    {preprints.map(entry => <Entry entry={entry} />)}
+  </ol>
+</Base>
