@@ -1,44 +1,43 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
 <url>
-    <loc>https://briochemc.github.io/index.html</loc>
+    <loc>https://briochemc.github.io/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
 </url>
 <url>
-    <loc>https://briochemc.github.io/teaching/index.html</loc>
+    <loc>https://briochemc.github.io/resume/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
 </url>
 <url>
-    <loc>https://briochemc.github.io/talks/index.html</loc>
+    <loc>https://briochemc.github.io/publications/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
 </url>
 <url>
-    <loc>https://briochemc.github.io/contact/index.html</loc>
+    <loc>https://briochemc.github.io/talks/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
 </url>
 <url>
-    <loc>https://briochemc.github.io/publications/index.html</loc>
+    <loc>https://briochemc.github.io/software/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
 </url>
 <url>
-    <loc>https://briochemc.github.io/resume/index.html</loc>
+    <loc>https://briochemc.github.io/teaching/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
 </url>
 <url>
-    <loc>https://briochemc.github.io/software/index.html</loc>
+    <loc>https://briochemc.github.io/contact/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
