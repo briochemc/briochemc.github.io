@@ -1,0 +1,15 @@
+---
+import {Image} from "astro:assets";
+import Base from "../layouts/Base.astro";
+import {Content} from "../about.md";
+import photo from "../../../_assets/ACCESS_2025_talk_photo.jpg";
+---
+
+<Base title="About me">
+  <h1>About me</h1>
+  <figure class="hero">
+    <Image src={photo} widths={[720, 1440]} sizes="(min-width: 60rem) 44rem, 100vw" alt="Benoît Pasquier presenting at the ACCESS Community Workshop 2025" />
+    <figcaption>ACCESS Community Workshop 2025 <span>Credit: Harshula Jayasuriya (ACCESS-NRI)</span></figcaption>
+  </figure>
+  <Content />
+</Base>

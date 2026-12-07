@@ -1,0 +1,41 @@
+---
+// The two halves of a live widget, meant to be direct children of a grid
+// (see .entry in site.css): a thumbnail button that sits beside the text, and
+// a panel that spans the full width underneath it. Behaviour is in
+// src/scripts/widget-slot.ts.
+import type {Widget} from "../widgets";
+
+interface Props {
+  id: string;
+  widget: Widget;
+}
+const {id, widget} = Astro.props;
+const panel = `widget-${id}`;
+---
+
+<widget-slot data-module={widget.module} data-factory={widget.factory} data-options={widget.options ? JSON.stringify(widget.options) : undefined}>
+  <button type="button" class="widget-teaser" aria-expanded="false" aria-controls={panel}>
+    <img src={widget.thumbnail} alt="" width="96" height="96" loading="lazy" />
+    <span class="widget-teaser-label">
+      <span class="when-closed">Try it live</span>
+      <span class="when-open">Close</span>
+    </span>
+  </button>
+
+  <div class="widget-panel" id={panel} inert>
+    <div class="widget-fold">
+      <div class="widget-card">
+        <header>
+          <span class="widget-kicker">Live widget</span>
+          <strong>{widget.title}</strong>
+          <a href={widget.page} target="_blank" rel="noopener">Full page ↗</a>
+          <button type="button" class="widget-close" aria-label="Close the widget">×</button>
+        </header>
+        <div class="widget-stage" style={`min-height:${widget.height}px`}>
+          <p class="widget-status">Loading the widget…</p>
+        </div>
+        <p class="widget-caption">{widget.caption}</p>
+      </div>
+    </div>
+  </div>
+</widget-slot>

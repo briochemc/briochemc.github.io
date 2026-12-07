@@ -1,0 +1,21 @@
+---
+import {getCollection} from "astro:content";
+import Base from "../layouts/Base.astro";
+import Entry from "../components/Entry.astro";
+
+const entries = (await getCollection("bibliography")).sort((a, b) => a.data.order - b.data.order);
+const mine = entries.filter(e => e.data.biblatextype === "softwareowner");
+const contributed = entries.filter(e => e.data.biblatextype === "softwarecontributor");
+---
+
+<Base title="Software">
+  <h1>Software</h1>
+  <p class="lede">GitHub: <a href="https://github.com/briochemc">briochemc</a></p>
+  <ul class="entries">
+    {mine.map(entry => <Entry entry={entry} />)}
+  </ul>
+  <h2>Contributions</h2>
+  <ul class="entries">
+    {contributed.map(entry => <Entry entry={entry} />)}
+  </ul>
+</Base>

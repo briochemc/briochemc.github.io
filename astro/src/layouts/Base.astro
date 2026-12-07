@@ -1,0 +1,82 @@
+---
+import {ClientRouter} from "astro:transitions";
+import * as icons from "simple-icons";
+import {nav, profiles, cv} from "../nav";
+import "../styles/site.css";
+
+interface Props {
+  title: string;
+}
+const {title} = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.png" />
+    <title>{title} · Benoît Pasquier</title>
+    <ClientRouter />
+  </head>
+  <body>
+    <!-- Both of these persist across page changes, so neither animation restarts
+         (the restart is what made the old wave edge jump on every navigation). -->
+    <canvas id="flow" aria-hidden="true" transition:persist="flow"></canvas>
+
+    <aside class="sidebar" transition:persist="sidebar">
+      <a href="/" class="site-title">Benoît Pasquier</a>
+
+      <nav aria-label="Main">
+        <ul>
+          {
+            nav.map(item => {
+              const external = item.href.startsWith("http");
+              return (
+                <li>
+                  <a href={item.href} aria-current={item.href === path ? "page" : undefined} data-external={external ? "" : undefined}>
+                    {item.label}
+                    {external && <span class="ext" title="Not ported in this spike: opens the live site">↗</span>}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="profiles">
+          {
+            profiles.map(p => (
+              <a href={p.href} target="_blank" rel="me noopener" aria-label={p.label} title={p.label}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[p.icon].path} /></svg>
+              </a>
+            ))
+          }
+          <a href={cv} target="_blank" rel="noopener" class="cv">CV</a>
+        </div>
+        <button type="button" id="motion-toggle" aria-pressed="true">Motion on</button>
+      </div>
+
+      <!-- The fluid edge. Drawn by src/scripts/edge.ts. -->
+      <svg id="edge" aria-hidden="true">
+        <path class="edge-fill"></path>
+        <path class="edge-echo"></path>
+        <path class="edge-line"></path>
+      </svg>
+    </aside>
+
+    <main>
+      <slot />
+    </main>
+
+    <script>
+      import "../scripts/motion.ts";
+      import "../scripts/edge.ts";
+      import "../scripts/flow.ts";
+      import "../scripts/widget-slot.ts";
+    </script>
+  </body>
+</html>
